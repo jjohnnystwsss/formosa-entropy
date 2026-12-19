@@ -4,6 +4,8 @@
 
 **看似凌亂的城市，會不會是好幾片各自方正的街區？**
 
+**[打開互動圖集](https://jjohnnystwsss.github.io/formosa-entropy/)** · [英文摘要頁](https://jjohnnystwsss.github.io/formosa-entropy/en.html)
+
 這個專案量測臺灣六個車站（臺北、新竹、臺中、嘉義、臺南、高雄）周邊街道的方向分布，把整體方向熵 *H* 拆成「格內平均熵」和「位置與方向的互資訊 *I*」，再用重排對照和一系列設定變化檢查比較還成不成立。成果是一份可以離線打開的互動圖集。
 
 ![新竹與臺南車站周邊 4 km 的街道，顏色代表方位，每 90 度重複一輪](docs/images/hsinchu-tainan.zh-TW.png)

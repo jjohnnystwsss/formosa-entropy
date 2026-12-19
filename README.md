@@ -4,6 +4,8 @@
 
 **Could a city that looks disordered be several tidy grids side by side?**
 
+**[Open the results page](https://jjohnnystwsss.github.io/formosa-entropy/en.html)** · [Interactive atlas, in Traditional Chinese](https://jjohnnystwsss.github.io/formosa-entropy/)
+
 Formosa Entropy measures which way streets run around six railway stations in Taiwan, then asks how much of the apparent disorder comes from neighbourhoods that each follow their own angle. It splits street-orientation entropy into a within-neighbourhood part and a between-neighbourhood part, compares the result with a shuffled baseline, and reports which conclusions change when the settings do.
 
 ![Streets within 2 km of Hsinchu and Tainan stations, coloured by bearing. Each map shows several patches of a single colour.](docs/images/hsinchu-tainan.en.png)
