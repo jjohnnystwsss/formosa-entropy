@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "run_id": "tw01-19c0b9984714",
+  "cache_key": "cec247c31905",
+  "snapshot": "tw01",
+  "data_kind": "real",
+  "built_at": "2026-12-19T12:01:48+00:00",
+  "stations": [
+    {
+      "code": "1000",
+      "name_zh": "臺北",
+      "name_en": "Taipei",
+      "lat": 25.04775,
+      "lon": 121.51711
+    },
+    {
+      "code": "1210",
+      "name_zh": "新竹",
+      "name_en": "Hsinchu",
+      "lat": 24.80157,
+      "lon": 120.97157
+    },
+    {
+      "code": "3300",
+      "name_zh": "臺中",
+      "name_en": "Taichung",
+      "lat": 24.13728,
+      "lon": 120.68691
+    },
+    {
+      "code": "4080",
+      "name_zh": "嘉義",
+      "name_en": "Chiayi",
+      "lat": 23.47915,
+      "lon": 120.44114
+    },
+    {
+      "code": "4220",
+      "name_zh": "臺南",
+      "name_en": "Tainan",
+      "lat": 22.99681,
+      "lon": 120.21295
+    },
+    {
+      "code": "4400",
+      "name_zh": "高雄",
+      "name_en": "Kaohsiung",
+      "lat": 22.63946,
+      "lon": 120.30292
+    }
+  ],
+  "roads": {
+    "include": [
+      "trunk",
+      "primary",
+      "secondary",
+      "tertiary",
+      "unclassified",
+      "residential",
+      "living_street"
+    ],
+    "exclude": {
+      "area": [
+        "yes"
+      ],
+      "access": [
+        "private",
+        "no"
+      ],
+      "motor_vehicle": [
+        "private",
+        "no"
+      ]
+    }
+  },
+  "study": {
+    "stations": [
+      "1000",
+      "1210",
+      "3300",
+      "4080",
+      "4220",
+      "4400"
+    ],
+    "geographic_crs": "EPSG:4326",
+    "analysis_crs": "EPSG:3826",
+    "extract_margin_deg": 0.05,
+    "check_margin_deg": 0.07,
+    "window_side_m": [
+      2000,
+      4000,
+      6000
+    ],
+    "primary_side_m": 4000,
+    "grid_m": 1000,
+    "bins": 36,
+    "min_length_m": 10.0,
+    "weight": "length",
+    "seed": 20261219,
+    "permutations": 499,
+    "sparse_n_eff": 20,
+    "low_support_edges": 100,
+    "small_gap_nats": 0.01,
+    "margin_length_tolerance": 0.01,
+    "margin_h_tolerance_nats": 0.01,
+    "sensitivity": {
+      "bins": [
+        24,
+        72
+      ],
+      "bearing_offset_deg": 5.0,
+      "min_length_m": [
+        0.0,
+        30.0
+      ]
+    }
+  },
+  "crs": {
+    "geographic": "EPSG:4326",
+    "analysis": "EPSG:3826"
+  },
+  "versions": {
+    "python": "3.12.13",
+    "osmium": "4.4.0",
+    "osmnx": "2.2.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5",
+    "geopandas": "1.2.1",
+    "shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "scipy": "1.17.0",
+    "pandas": "3.1.2"
+  },
+  "code": {
+    "package": "0.1.0",
+    "algorithm": "1",
+    "git": "b107fe9"
+  },
+  "ordering": "路段依 (u, v, key) 整數排序；表格依站碼、邊長、變體、格號、箱號排序",
+  "seed_rule": "np.random.default_rng(seed + int(station_code))，每個設定各自重新起始",
+  "warnings": [
+    "[analyze] 1000 邊界敏感：±0.05° 與 ±0.07° 的差距超過門檻"
+  ],
+  "analysis": {
+    "analysis_id": "42e08729dddd",
+    "analyzed_at": "2026-12-19T12:01:54+00:00",
+    "stations": [
+      "1000",
+      "1210",
+      "3300",
+      "4080",
+      "4220",
+      "4400"
+    ],
+    "partial": false,
+    "sensitivity_complete": true,
+    "variants": [
+      {
+        "variant_id": "primary",
+        "side_m": 2000,
+        "label": "基準，邊長 2 km",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "primary",
+        "side_m": 4000,
+        "label": "基準，邊長 4 km",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": true
+      },
+      {
+        "variant_id": "primary",
+        "side_m": 6000,
+        "label": "基準，邊長 6 km",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "grid_half_shift",
+        "side_m": 4000,
+        "label": "格線平移半格",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": true,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": true
+      },
+      {
+        "variant_id": "weight_count",
+        "side_m": 4000,
+        "label": "每條路段等權重",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "count",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "bins_24",
+        "side_m": 4000,
+        "label": "24 個方向箱",
+        "bins": 24,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "bins_72",
+        "side_m": 4000,
+        "label": "72 個方向箱",
+        "bins": 72,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "bearing_offset_5",
+        "side_m": 4000,
+        "label": "所有方位加 5°",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 5.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "min_length_0",
+        "side_m": 4000,
+        "label": "最短路段 0 m",
+        "bins": 36,
+        "min_length_m": 0.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "min_length_30",
+        "side_m": 4000,
+        "label": "最短路段 30 m",
+        "bins": 36,
+        "min_length_m": 30.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "curve_segments",
+        "side_m": 4000,
+        "label": "彎道拆成短線算方位",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": true,
+        "margin": "base",
+        "permute": false
+      },
+      {
+        "variant_id": "extract_margin_070",
+        "side_m": 4000,
+        "label": "取料範圍擴為 ±0.07°",
+        "bins": 36,
+        "min_length_m": 10.0,
+        "offset_deg": 0.0,
+        "shifted": false,
+        "weight": "length",
+        "curve": false,
+        "margin": "check",
+        "permute": false
+      }
+    ],
+    "tables_sha256": {
+      "summary.csv": "dba98a8a2a996637ca141df502efeb80e4f7e5c250eb81289c85ee99fa285ec1",
+      "cells.csv": "1ca3929119c94c62ce8178e1f3a5963160e3be713d0098e49bf612a6252dc870",
+      "bins.csv": "622779dc20bbe453107e1d1dcc1a08fe7df1f952da693b50aff07f15986916c9",
+      "permutations.csv": "74b6488b855fcb5ba73f8cae30c441ac217d9b82eeedbc7daade9c0098b282b8",
+      "comparisons.csv": "9e7f9b578f4087b503cef5bc1379bd9e0345dcb46d3ff6f529851a520c93f68f"
+    }
+  },
+  "source": {
+    "filename": "taiwan-latest.osm.pbf",
+    "url": "https://download.geofabrik.de/asia/taiwan/taiwan-261218.osm.pbf",
+    "landing_page": "https://download.geofabrik.de/asia/taiwan/",
+    "bytes": 335810386,
+    "sha256": "a5c83daa12be00800da8a5ad9dddd005399f7b9748552790ad5251c125e7e0f4",
+    "replication_timestamp": "2026-12-18T21:21:19Z",
+    "license": "ODbL-1.0",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "attribution": "© OpenStreetMap contributors",
+    "stations_source": {
+      "filename": "tra-stations.json",
+      "url": "https://ods.railway.gov.tw/tra-ods-web/ods/download/dataResource/0518b833e8964d53bfea3f7691aea0ee",
+      "landing_page": "https://data.gov.tw/dataset/33425",
+      "sha256": "57f12bc23fddd89f712912b1f8bcf43684f594132f866c823f479244edeb2d03",
+      "license": "政府資料開放授權條款－第1版",
+      "license_url": "https://data.gov.tw/license",
+      "attribution": "國營臺灣鐵路股份有限公司 [2024] 臺鐵車站基本資料集",
+      "check": "official JSON sha256 57f12bc23fddd89f712912b1f8bcf43684f594132f866c823f479244edeb2d03"
+    },
+    "header_timestamp": "2026-12-18T21:21:19Z",
+    "hash_matches_registry": true
+  }
+}

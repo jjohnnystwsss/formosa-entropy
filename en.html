@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="fe-run-id" content="tw01-19c0b9984714">
+<meta name="fe-analysis-id" content="42e08729dddd">
+<title>Formosa Entropy: are disordered cities made of tidy grids?</title>
+<meta name="description" content="An information decomposition of street orientation around six Taiwanese railway stations, with shuffled baselines and sensitivity checks.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">Formosa Entropy</a>
+  <nav aria-label="Pages">
+    <a href="en.html" aria-current="page">English summary</a>
+    <a href="index.html" hreflang="zh-Hant-TW">Interactive atlas (Chinese)</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+<article class="prose wide">
+<h1>Could a city that looks disordered be several tidy grids side by side?</h1>
+<p>A common way to measure street order is to put every street into one compass histogram and compute its entropy. Around the stations of Hsinchu and Tainan that number is 3.374 and 3.365 nats. The maps show what it hides: neighbourhoods that each follow their own angle.</p>
+
+<figure class="pairmap">
+  <div class="two">
+    <div>
+      <h2 class="small">Hsinchu</h2>
+      <img src="maps/1210-4000-color.png" width="1200" height="1310" alt="Streets within a 4 km square around Hsinchu station, coloured by bearing. Patches of one colour are areas whose streets share an angle.">
+    </div>
+    <div>
+      <h2 class="small">Tainan</h2>
+      <img src="maps/4220-4000-color.png" width="1200" height="1310" alt="Streets within a 4 km square around Tainan station, coloured by bearing. Patches of one colour are areas whose streets share an angle.">
+    </div>
+  </div>
+  <div class="key" aria-label="Colour key"><span>Street bearing</span>
+    <span><i style="background:#1f4e9e"></i>0°/90°</span>
+    <span><i style="background:#0097b5"></i>10°/100°</span>
+    <span><i style="background:#1f7a3d"></i>20°/110°</span>
+    <span><i style="background:#8fb31a"></i>30°/120°</span>
+    <span><i style="background:#a86500"></i>40°/130°</span>
+    <span><i style="background:#f08a3c"></i>50°/140°</span>
+    <span><i style="background:#b3262e"></i>60°/150°</span>
+    <span><i style="background:#dd62ac"></i>70°/160°</span>
+    <span><i style="background:#6237ad"></i>80°/170°</span>
+  </div>
+  <figcaption>4 km × 4 km windows centred on each station. Colours repeat every 90°, so perpendicular streets match and a regular grid shows as one colour. Map data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL 1.0.</figcaption>
+</figure>
+
+<h2>Split one number into two</h2>
+<p>Lay a 1 km grid over the window. The overall entropy <i class="sym">H</i> then splits exactly into two parts: the average entropy inside the cells (<i class="sym">H_local</i>) and the mutual information between cell and direction (<i class="sym">I</i>). <i class="sym">I</i> is how much knowing the cell tells you about which way a street runs. A patchwork of separate grids has a high <i class="sym">I</i>. The same angles mixed together everywhere give <i class="sym">I</i> near zero, with the same overall histogram.</p>
+
+<h2>Is that more than chance?</h2>
+<p>With few streets and many cells, <i class="sym">I</i> is above zero even when position means nothing. So the cell labels are shuffled among street segments 499 times to see how large <i class="sym">I</i> gets by itself.</p>
+<figure class="nullplot">
+  <div class="null-rows">
+    <div class="null-name">Taipei</div>
+    <div class="null-track" role="img" aria-label="Taipei: observed 0.514, shuffled mean 0.128, shuffled range 0.112 to 0.149">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:18.327%;width:55.088%"></span>
+      <span class="band" style="left:16.002%;width:5.340%"></span>
+      <span class="mean" style="left:18.327%"></span>
+      <span class="dot" style="left:73.415%"></span>
+    </div>
+    <div class="null-name">Hsinchu</div>
+    <div class="null-track" role="img" aria-label="Hsinchu: observed 0.634, shuffled mean 0.266, shuffled range 0.227 to 0.308">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:37.962%;width:52.539%"></span>
+      <span class="band" style="left:32.483%;width:11.534%"></span>
+      <span class="mean" style="left:37.962%"></span>
+      <span class="dot" style="left:90.501%"></span>
+    </div>
+    <div class="null-name">Taichung</div>
+    <div class="null-track" role="img" aria-label="Taichung: observed 0.630, shuffled mean 0.095, shuffled range 0.081 to 0.110">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:13.622%;width:76.426%"></span>
+      <span class="band" style="left:11.530%;width:4.166%"></span>
+      <span class="mean" style="left:13.622%"></span>
+      <span class="dot" style="left:90.048%"></span>
+    </div>
+    <div class="null-name">Chiayi</div>
+    <div class="null-track" role="img" aria-label="Chiayi: observed 0.437, shuffled mean 0.086, shuffled range 0.072 to 0.098">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:12.244%;width:50.206%"></span>
+      <span class="band" style="left:10.337%;width:3.677%"></span>
+      <span class="mean" style="left:12.244%"></span>
+      <span class="dot" style="left:62.450%"></span>
+    </div>
+    <div class="null-name">Tainan</div>
+    <div class="null-track" role="img" aria-label="Tainan: observed 0.523, shuffled mean 0.086, shuffled range 0.074 to 0.100">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:12.242%;width:62.544%"></span>
+      <span class="band" style="left:10.521%;width:3.710%"></span>
+      <span class="mean" style="left:12.242%"></span>
+      <span class="dot" style="left:74.786%"></span>
+    </div>
+    <div class="null-name">Kaohsiung</div>
+    <div class="null-track" role="img" aria-label="Kaohsiung: observed 0.540, shuffled mean 0.067, shuffled range 0.058 to 0.078">
+<span class="tick" style="left:0.000%"></span><span class="tick" style="left:28.571%"></span><span class="tick" style="left:57.143%"></span><span class="tick" style="left:85.714%"></span>      <span class="join" style="left:9.613%;width:67.517%"></span>
+      <span class="band" style="left:8.261%;width:2.820%"></span>
+      <span class="mean" style="left:9.613%"></span>
+      <span class="dot" style="left:77.130%"></span>
+    </div>
+    <div></div>
+    <div class="null-axis"><span style="left:0.000%">0.0</span><span style="left:28.571%">0.2</span><span style="left:57.143%">0.4</span><span style="left:85.714%">0.6</span></div>
+  </div>
+  <figcaption>Dot: observed <i class="sym">I</i>, in nats. Grey bar: middle 95% of shuffled values, with a line at their mean. The bar describes random placement; it is not a confidence interval.</figcaption>
+</figure>
+<p>At every station the observed value lies above the shuffled range. The baseline changes some comparisons, though. Between Hsinchu and Tainan, Hsinchu has the higher <i class="sym">I</i>, but Tainan is higher once the shuffled mean is subtracted. Hsinchu has the fewest segments, so shuffling alone already produces a large value there.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+<caption>4 km window, 1 km cells. Entropies in nats, segments weighted by length.</caption>
+<thead><tr><th scope="col">Station</th><th scope="col">Segments</th><th scope="col">Road km</th><th scope="col"><i class="sym">H</i></th><th scope="col"><i class="sym">H_local</i></th><th scope="col"><i class="sym">I</i></th><th scope="col">Shuffled mean</th><th scope="col">Excess</th></tr></thead>
+<tbody>
+<tr><th scope="row">Taipei</th><td>2,892</td><td>312.3</td><td>3.049</td><td>2.535</td><td>0.514</td><td>0.128</td><td>0.386</td></tr>
+<tr><th scope="row">Hsinchu</th><td>842</td><td>145.7</td><td>3.374</td><td>2.740</td><td>0.634</td><td>0.266</td><td>0.368</td></tr>
+<tr><th scope="row">Taichung</th><td>2,190</td><td>244.2</td><td>3.191</td><td>2.561</td><td>0.630</td><td>0.095</td><td>0.535</td></tr>
+<tr><th scope="row">Chiayi</th><td>2,785</td><td>280.7</td><td>3.148</td><td>2.711</td><td>0.437</td><td>0.086</td><td>0.351</td></tr>
+<tr><th scope="row">Tainan</th><td>2,318</td><td>248.0</td><td>3.365</td><td>2.842</td><td>0.523</td><td>0.086</td><td>0.438</td></tr>
+<tr><th scope="row">Kaohsiung</th><td>3,189</td><td>308.9</td><td>2.933</td><td>2.393</td><td>0.540</td><td>0.067</td><td>0.473</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Does it survive a change of settings?</h2>
+<p>Often, but not always. Each check changes one thing: window size, grid position, weighting, number of bins, bin origin, minimum segment length, treatment of curved roads, or the area read from the source file. Comparing every pair of stations, the order flips in 14 of 165 comparisons of <i class="sym">H</i> and 19 of 165 comparisons of <i class="sym">I</i>.</p>
+<p>The clearest case is Hsinchu. A segment normally gets one bearing, from its first to its last point. If curved roads are split into short straight pieces instead, <i class="sym">I</i> for Hsinchu falls from 0.634 to 0.483, below Tainan at 0.503. 6 of its 16 cells hold few roads, so a handful of long, winding ones carry a lot of weight.</p>
+<p>Taipei depends on how much surrounding road is read in. An elevated road about 7 km long is cut short by the baseline extract. With a wider one, <i class="sym">H</i> rises from 3.049 to 3.068 while <i class="sym">I</i> barely moves. The table keeps the baseline value.</p>
+
+<h2>Open the interactive atlas</h2>
+<p>The atlas compares any two stations at three window sizes, shows each cell, and lists every sensitivity check. Its interface is in Traditional Chinese; this is what the controls say.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Guide to the controls">
+<table class="guide">
+<thead><tr><th scope="col">Label</th><th scope="col">Meaning</th><th scope="col">Options, left to right</th></tr></thead>
+<tbody>
+<tr><th scope="row" lang="zh-Hant-TW">甲站、乙站</th><td>First and second station</td><td>Taipei, Hsinchu, Taichung, Chiayi, Tainan, Kaohsiung</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">範圍邊長</th><td>Window side</td><td>2 km, 4 km, 6 km</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">1 km 格線</th><td>Grid position</td><td>baseline, shifted by half a cell</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">街道畫法</th><td>Street style</td><td>colour, line pattern</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">格子顯示</th><td>Cell layer</td><td>streets only, dominant bearing, entropy in the cell, contribution to <i class="sym">I</i>, effective sample size</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li><a href="index.html#a=1210&amp;b=4220&amp;side=4000&amp;grid=primary&amp;layer=dir&amp;style=color" hreflang="zh-Hant-TW">Hsinchu and Tainan, dominant bearing in each cell</a></li>
+  <li><a href="index.html#a=1210&amp;b=4220&amp;side=4000&amp;grid=grid_half_shift&amp;layer=contrib&amp;style=color" hreflang="zh-Hant-TW">The same pair with the grid shifted, showing each cell’s contribution to <i class="sym">I</i></a></li>
+  <li><a href="data/summary.csv" download>Download the summary table (CSV)</a>, with <a href="data/README.txt">notes on columns and licence</a></li>
+</ul>
+
+<h2>Method in brief</h2>
+<ol>
+  <li>Take public streets from trunk road to living street out of one OpenStreetMap extract for Taiwan. Service roads, ramps, footpaths and cycleways are left out.</li>
+  <li>Build and simplify the graph with OSMnx, so a segment runs from junction to junction. Its bearing is the line between its ends.</li>
+  <li>Assign each segment to the cell holding its midpoint. Weight it by length, half to its bearing and half to the opposite one, in 36 bins.</li>
+  <li>Compute <i class="sym">H</i>, <i class="sym">H_local</i> and <i class="sym">I</i>. <i class="sym">H</i> is checked against the public OSMnx function on the same segments; the largest difference is 6e-15 nats.</li>
+</ol>
+
+<h2>What this does not show</h2>
+<ul>
+  <li>The figures describe fixed windows around stations. They are not rankings of cities and say nothing about liveability, transport or planning quality.</li>
+  <li>The angle of a street today does not tell you when it was built.</li>
+  <li>Larger windows contain more cells, so a larger <i class="sym">I</i> there does not mean greater spatial difference.</li>
+  <li>OpenStreetMap coverage varies, and divided roads drawn as two lines count twice.</li>
+</ul>
+<p>The entropy measure follows <a href="https://doi.org/10.1007/s41109-019-0189-1">Boeing (2019)</a>, who compared 100 cities. That study used unweighted simplified networks and length-weighted unsimplified ones; this one weights simplified segments by length, so the figures are not directly comparable.</p>
+</article>
+</main>
+<footer class="colophon">
+  <p>Street data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Extract by <a href="https://download.geofabrik.de/asia/taiwan/">Geofabrik</a>, current to 2026-12-18. The maps are drawn from a filtered and simplified derivative; the method and code that produce it are in the <a href="https://github.com/jjohnnystwsss/formosa-entropy">repository</a>. The summary tables are also offered under ODbL 1.0.</p>
+  <p>Station coordinates: Taiwan Railway Corporation, Ltd. [2024], Basic station information dataset. The Open Data is made available to the public under the <a href="https://data.gov.tw/license">Open Government Data License</a>, User can make use of it when complying to the condition and obligation of its terms.</p>
+  <p>Data version <code>tw01-19c0b9984714</code>, analysis version <code>42e08729dddd</code>. Code under the MIT licence.</p>
+</footer>
+</body>
+</html>
