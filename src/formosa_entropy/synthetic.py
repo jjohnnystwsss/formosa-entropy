@@ -92,8 +92,8 @@ def opening_scenarios() -> tuple[Scenario, Scenario, Scenario]:
 # --- 示範城鎮 -------------------------------------------------------------------------
 
 DEMO_STATIONS = (
-    ("9001", "合成甲", 23.70, 119.90),
-    ("9002", "合成乙", 23.95, 119.95),
+    ("9001", "合成甲", "Synthetic A", 23.70, 119.90),
+    ("9002", "合成乙", "Synthetic B", 23.95, 119.95),
 )
 
 
@@ -165,7 +165,7 @@ def _add_patch(
 def write_demo_network(path: Path) -> Path:
     """兩座合成城鎮：甲由四個不同角度的格網拼成，乙全域同一角度再疊一條弧形路。"""
     b = OsmXmlBuilder()
-    (_, _, lat1, lon1), (_, _, lat2, lon2) = DEMO_STATIONS
+    (*_, lat1, lon1), (*_, lat2, lon2) = DEMO_STATIONS
     rotations = {(-1, -1): 0.0, (1, -1): 30.0, (-1, 1): 45.0, (1, 1): 15.0}
     for (sx, sy), rot in rotations.items():
         _add_patch(b, (lat1, lon1), sx * 1500, sy * 1500, 2000, 125, rot, "residential")

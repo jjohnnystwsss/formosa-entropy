@@ -62,6 +62,8 @@ def assign_cells(
     dy = np.asarray(dy, dtype=np.float64)
     if not np.all(inside(dx, dy, grid.side_m)):
         raise ValueError("assign_cells 只接受視窗內的點")
-    col = np.floor((dx - grid.origin) / grid.cell_m).astype(np.int64)
-    row = np.floor((dy - grid.origin) / grid.cell_m).astype(np.int64)
+    # 緊貼右、上界的點在相加時可能捨入到界上，折回最後一格，避免格號溢位到下一列。
+    last = grid.n_side - 1
+    col = np.minimum(np.floor((dx - grid.origin) / grid.cell_m), last).astype(np.int64)
+    row = np.minimum(np.floor((dy - grid.origin) / grid.cell_m), last).astype(np.int64)
     return row * grid.n_side + col, row, col

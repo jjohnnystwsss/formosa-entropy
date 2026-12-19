@@ -41,6 +41,7 @@ packages = ["src/formosa_entropy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-ra"
 markers = ["snapshot: needs the local Taiwan PBF build (skipped when absent)"]
 
