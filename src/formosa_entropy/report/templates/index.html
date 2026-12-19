@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Formosa Entropy：街道方向的資訊分解{% endblock %}
+{% block description %}用資訊分解比較臺灣六個車站周邊的街道方向分布，並檢查結果對視窗、格線與計算方式有多敏感。{% endblock %}
+{% block main %}
+<section class="opening" aria-labelledby="q">
+  <div class="question">
+    <h1 id="q">看似凌亂的城市，會不會是好幾片各自方正的街區？</h1>
+    <p>這兩張合成街道圖，整體的方向分布一模一樣。疊上格線之後差別才出現：左圖每一格都是單純的直角格網，右圖每一格都混著兩套角度。</p>
+    <button type="button" id="opening-toggle" class="primary" aria-pressed="false">疊上四格格線</button>
+  </div>
+  <div id="opening-plates" class="plates" aria-live="off"></div>
+  <details class="numbers">
+    <summary>三種合成情境的數字</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="合成情境數字表">
+    <table>
+      <thead><tr><th scope="col">合成情境</th><th scope="col">整體方向熵 <i class="sym">H</i></th><th scope="col">格內平均熵 <i class="sym">H_local</i></th><th scope="col">互資訊 <i class="sym">I</i></th></tr></thead>
+      <tbody>
+      {% for s in opening %}
+        <tr><th scope="row">{{ s.title }}</th><td>{{ s.h }}</td><td>{{ s.h_local }}</td><td>{{ s.mi }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="hint">單位 nat。單一方向的平行街道是 0.693，等長的直角格網是 1.386，36 個方向完全平均是 3.584。格子只是統計單元，不是里界；角度整齊也不足以證明街廓方正。</p>
+  </details>
+</section>
+
+<section aria-labelledby="compare-h" class="compare">
+  <h2 id="compare-h">比較兩個站區</h2>
+  <p class="intro">地圖以車站為中心，畫出計入統計的路段。顏色代表街道方位，每 90° 重複一輪，所以互相垂直的兩條街同色。同色連成一片，就是一片角度一致的街區。</p>
+  <form id="controls" class="controls" aria-label="比較設定">
+    <div class="pair">
+      <label>甲站 <select id="sel-a" name="a"></select></label>
+      <button type="button" id="swap">兩站互換</button>
+      <label>乙站 <select id="sel-b" name="b"></select></label>
+    </div>
+    <fieldset><legend>範圍邊長</legend><div class="seg" id="seg-side"></div></fieldset>
+    <fieldset><legend>1 km 格線</legend><div class="seg" id="seg-grid"></div></fieldset>
+    <fieldset><legend>街道畫法</legend><div class="seg" id="seg-style"></div></fieldset>
+    <fieldset><legend>格子顯示</legend><div class="seg" id="seg-layer"></div></fieldset>
+  </form>
+  <p id="status" class="status" role="status"></p>
+  <div id="key" class="key"></div>
+  <div id="results" class="results"></div>
+  <noscript><p class="banner">互動圖需要 JavaScript。全部數字可直接下載：<a href="data/summary.csv">summary.csv</a>。</p></noscript>
+</section>
+
+<section aria-labelledby="null-h">
+  <h2 id="null-h">和打散位置後相比</h2>
+  <p class="intro">路段少、格子多的時候，就算位置和方向沒有關係，<i class="sym">I</i> 也會大於零。這裡把每條路段的格號隨機對調 {{ study.permutations }} 次，看打散後通常是多少。區間只描述這種隨機配置，不是城市的信賴區間，也不能說明成因。</p>
+  <div id="null" class="results"></div>
+</section>
+
+<section aria-labelledby="record-h">
+  <h2 id="record-h">換個設定，比較還成立嗎</h2>
+  <p class="intro">每次只改一個因素，再和 4 km 基準相比。差距小於 {{ study.small_gap_nats }} nat 的地方會標示「差距小」，這是讀圖提示，不是顯著性檢定。</p>
+  <h3>範圍放大時的整體方向熵</h3>
+  <div id="scale"></div>
+  <h3>目前這兩站的排序</h3>
+  <div id="flips" class="results"></div>
+  <h3>六站在各種設定下的數值</h3>
+  <div class="seg" id="seg-metric" role="group" aria-label="表格統計量"></div>
+  <div id="variants"></div>
+</section>
+
+{% if notes %}
+<section aria-labelledby="notes-h" class="notes">
+  <h2 id="notes-h">兩篇地方閱讀筆記</h2>
+  <p class="intro">這裡只有今天的道路角度。角度不能當成修路年代，下面把看到的、讀到的和還不知道的分開寫。</p>
+  <article>
+    <h3>臺北：站前兩套角度相接</h3>
+    <dl>
+      <dt>圖上觀察</dt>
+      <dd>把方位除以 90° 取餘數，4 km 範圍內有 {{ notes.tp_north | pct }} 的路長落在正南北、正東西附近（−2° 到 5°），另有 {{ notes.tp_tilt | pct }} 落在 13° 到 17°。車站西南那一格，後者占 {{ notes.tp_tilt_sw | pct }}；東側靠北的兩格，前者占 {{ notes.tp_north_east | pct }}。地圖上可以看到兩套格網在車站附近接合。這套偏角剛好跨過 15° 的分箱界線，所以同一片街區會呈現兩種相鄰的顏色。</dd>
+      <dt>文獻所述</dt>
+      <dd>王志弘（2018）寫到，臺北城的城池方位由原定的正北順時針轉了 13 度（頁 31）；城牆拆除後闢建的三線道沿用這個方位，鄰近幾個街廓的新闢道路也多有 13 度偏角，和東北兩側新市區的正北格網不同（頁 43 到 45）。<a href="https://thesis.lib.nycu.edu.tw/server/api/core/bitstreams/278d2fea-d36c-4ad1-93e5-4049661724f8/content#page=56">論文全文</a></dd>
+      <dt>仍需查證</dt>
+      <dd>圖上的峰值在 {{ notes.tp_peak }}° 到 {{ notes.tp_peak + 1 }}°，和文獻的 13 度差一到兩度，原因沒有查（可能是量測基準、路段端點或文獻取整）。本專案沒有套疊歷史底圖，不能指認哪一條路屬於哪個年代。</dd>
+    </dl>
+  </article>
+  <article>
+    <h3>臺南：幾片角度拼在一起</h3>
+    <dl>
+      <dt>圖上觀察</dt>
+      <dd>車站西側一格有 {{ notes.tn_west | pct }} 的路長偏 10° 到 25°；西南角一格有 {{ notes.tn_southwest | pct }} 接近正南北、正東西（±5°）；東南角一格有 {{ notes.tn_southeast | pct }} 落在 35° 到 55°，東北角一格有 {{ notes.tn_northeast | pct }} 落在 50° 到 70°。車站西南方有圓環和斜向道路。</dd>
+      <dt>文獻所述</dt>
+      <dd>李俊緯（2012）的摘要寫到，日治時期的都市計畫在府城引入圓環節點、格子狀路網與放射狀道路，和清末既有的街道紋理是兩套不同的系統，疊合後留下大量畸零地。<a href="https://nckur.lib.ncku.edu.tw/handle/987654321/260635">成大典藏頁</a></dd>
+      <dt>仍需查證</dt>
+      <dd>這裡只讀了摘要，沒有讀全文。圖上哪一片角度屬於哪一套系統、哪一個時期，本專案沒有證據可以判定。想往下查，可以從<a href="https://gis.rchss.sinica.edu.tw/twhgis/">中研院臺灣百年歷史地圖</a>開始。</dd>
+    </dl>
+  </article>
+</section>
+{% endif %}
+
+<section aria-labelledby="dl-h" class="downloads">
+  <h2 id="dl-h">下載與重跑</h2>
+  <p>下載的是彙總表，不含原始路網。欄位說明和完整限制在<a href="methods.html">方法與限制</a>。</p>
+  <ul>
+    <li><a href="data/summary.csv" download>summary.csv</a> 每站每種設定一列</li>
+    <li><a href="data/cells.csv" download>cells.csv</a> 每格一列</li>
+    <li><a href="data/bins.csv" download>bins.csv</a> 每個方向箱一列</li>
+    <li><a href="data/permutations.csv" download>permutations.csv</a> 每次重排一列</li>
+    <li><a href="data/comparisons.csv" download>comparisons.csv</a> 兩站差值與是否翻轉</li>
+    <li><a href="data/summary.json" download>summary.json</a>、<a href="data/manifest.json" download>manifest.json</a></li>
+  </ul>
+{% if real %}
+<pre tabindex="0"><code>uv sync --frozen
+uv run fe fetch --snapshot {{ m.snapshot }}
+uv run fe build --snapshot {{ m.snapshot }} --config configs/study-v1.yaml --out build/{{ m.snapshot }} --offline
+uv run fe analyze --run build/{{ m.snapshot }} --sensitivity --offline
+uv run fe report --run build/{{ m.snapshot }} --out build/{{ m.snapshot }}/public --offline
+uv run fe check --run build/{{ m.snapshot }}</code></pre>
+{% else %}
+<pre tabindex="0"><code>uv sync --frozen
+uv run fe demo --out build/demo</code></pre>
+{% endif %}
+</section>
+<div id="tip" class="tip" role="presentation" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+{% endblock %}

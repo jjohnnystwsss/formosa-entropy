@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{% block lang %}zh-Hant-TW{% endblock %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="fe-run-id" content="{{ m.run_id }}">
+<meta name="fe-analysis-id" content="{{ m.analysis.analysis_id }}">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">{% block skip %}跳到主要內容{% endblock %}</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">Formosa Entropy</a>
+  <nav aria-label="{% block navlabel %}頁面{% endblock %}">
+    <a href="index.html"{% if page == "index.html" %} aria-current="page"{% endif %}>圖集</a>
+    <a href="methods.html"{% if page == "methods.html" %} aria-current="page"{% endif %}>方法與限制</a>
+    <a href="en.html" lang="en"{% if page == "en.html" %} aria-current="page"{% endif %}>English</a>
+  </nav>
+</header>
+{% if not real %}
+<p class="banner" role="note">合成資料：這一份圖集用自造的路網產生，畫面中的「站」都不是真實地點。<span lang="en">Synthetic data, not real places.</span></p>
+{% endif %}
+{% if m.analysis.partial %}
+<p class="banner" role="note">部分結果（partial）：這一份只含 {{ stations | map(attribute="name_zh") | join("、") }}。</p>
+{% endif %}
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="colophon">
+{% if real %}
+  <p>街道資料：<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>，採 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>。檔案由 <a href="https://download.geofabrik.de/asia/taiwan/">Geofabrik</a> 提供，內容截至 {{ snapshot_date }}。</p>
+  <p>車站座標：國營臺灣鐵路股份有限公司 [2024] 臺鐵車站基本資料集。此開放資料依<a href="https://data.gov.tw/license">政府資料開放授權條款</a>進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。</p>
+{% else %}
+  <p>本頁全部使用自造資料，沒有外部圖資。</p>
+{% endif %}
+  <p>資料版本 <code>{{ m.run_id }}</code>，分析版本 <code>{{ m.analysis.analysis_id }}</code>。程式採 MIT 授權，資料另依上述條款。</p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

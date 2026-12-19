@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}方法與限制｜Formosa Entropy{% endblock %}
+{% block description %}資料範圍、方向分箱、資訊分解、重排對照、敏感度檢查與已知限制。{% endblock %}
+{% block main %}
+<article class="prose">
+<h1>方法與限制</h1>
+
+<h2>這份圖集回答什麼</h2>
+<p>{{ stations | length }} 個站區的街道方向有多分散，其中多少可以由「在哪一格」解釋，以及換一種算法後比較會不會翻轉。數字描述的是車站周邊固定視窗內的道路方位，不是全市排名，也不代表宜居性、交通效率、導航難度或治理品質。選這幾站是為了同源比較，不是全臺城市的抽樣。</p>
+
+<h2>資料與道路範圍</h2>
+{% if real %}
+<p>使用 Geofabrik 的臺灣 OSM 檔，內容截至 {{ m.source.header_timestamp }}，SHA-256 為 <code class="long">{{ m.source.sha256 }}</code>。車站座標來自臺鐵車站基本資料集，固定在站表 v1。</p>
+{% else %}
+<p>這一份使用自造路網。</p>
+{% endif %}
+<p>納入的道路類型：{{ m.roads.include | join("、") }}。標示為 {% for k, v in m.roads.exclude.items() %}{{ k }}={{ v | join("／") }}{% if not loop.last %}、{% endif %}{% endfor %} 的道路排除。匝道、服務道路、人行道、自行車道與小徑不在本版範圍。這是為方向研究自訂的集合，不是通行權判定。</p>
+<p>每站先取中心 ±{{ study.extract_margin_deg }}° 內至少有一個節點的道路，保留整條。以 OSMnx {{ m.versions.osmnx }} 建成無向圖，只簡化一次，保留斷開的部分。分析用 {{ study.analysis_crs }} 計算公尺位置，方位則用未投影經緯度計算真北順時針角。視窗對齊投影座標的北方，和真北相差不到 1°。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="道路過濾計數">
+<table>
+<caption>取料範圍內的道路（way）與主窗路段數</caption>
+<thead><tr><th scope="col">站區</th><th scope="col">納入的 way</th><th scope="col">類型不在範圍</th><th scope="col">因標籤排除</th><th scope="col">主窗有效路段</th><th scope="col">主窗短於 {{ "%g" | format(study.min_length_m) }} m</th><th scope="col">主窗自環</th></tr></thead>
+<tbody>
+{% for s in stations %}
+{% set c = q.extract[study.extract_margin_deg | string].stations[s.code] %}
+{% set w = q.edges_by_window[s.code][main | string] %}
+<tr><th scope="row">{{ s.name_zh }}</th><td>{{ c.ways_selected | n }}</td><td>{{ c.ways_not_included_by_highway.values() | sum | n }}</td><td>{{ c.ways_excluded_by_reason.values() | sum | n }}</td><td>{{ w.get("valid", 0) | n }}</td><td>{{ w.get("short", 0) | n }}</td><td>{{ w.get("self_loop", 0) | n }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h2>視窗與方格</h2>
+<p>視窗是以車站為中心的正方形，邊長 {% for s in study.window_side_m %}{{ s // 1000 }}{% if not loop.last %}、{% endif %}{% endfor %} km，不是半徑。每條路段只看沿線中點落在哪一格，整段長度都歸給那一格，所以總長可能含少量界外部分。左、下界包含，右、上界排除。地圖只畫有計入的路段，並裁切到視窗。海岸、河岸和鐵路用地照原樣保留，沒有把視窗挪到街道密集處。</p>
+
+<h2>方向分布與分解</h2>
+<p>方位分成 {{ study.bins }} 箱，正北在第一箱正中央。每條路段的長度一半記在自己的方位，一半記在相反方向。</p>
+<dl class="formula">
+  <dt><i class="sym">H</i></dt><dd>整體方向熵，−Σ p<sub>b</sub> ln p<sub>b</sub>。越大代表方向越分散。</dd>
+  <dt><i class="sym">H_local</i></dt><dd>先算每格自己的方向熵，再依路長加權平均。</dd>
+  <dt><i class="sym">I</i></dt><dd><i class="sym">H</i> 減 <i class="sym">H_local</i>，也就是位置與方向的互資訊：知道在哪一格之後，方向的不確定性少了多少。</dd>
+  <dt>格子的貢獻</dt><dd>全部相加等於 <i class="sym">I</i>。貢獻高可能因為路多，可能因為角度特殊，也可能兩者都有。</dd>
+  <dt>有效樣本量</dt><dd>(Σw)² 除以 Σw²。低於 {{ "%g" | format(study.sparse_n_eff) }} 的格子標「路段偏少」，這是設計選擇，沒有統計顯著的意思。</dd>
+</dl>
+<p>低熵只代表方向集中，不能證明街廓方正。基準設定和 OSMnx 公開函式在同一批路段上逐站核對，最大差 {{ "%.1e" | format(q.analysis.osmnx_max_abs_error_nats) }} nat。這只證明算法一致，不能證明 OSM 收錄完整，也不能證明視窗選得唯一合理。</p>
+
+<h2>重排對照</h2>
+<p>固定每條路段的角度和長度，把格號隨機對調 {{ study.permutations }} 次，重算 <i class="sym">I</i>。種子是 {{ study.seed }} 加站碼。超額差是實際 <i class="sym">I</i> 減重排平均，可以是負的，也不能代回上面的恆等式。重排打散了相鄰街道彼此相似的特性，所以區間只描述隨機配置，不是信賴區間，也不是歷史成因的證據。只有 {{ main // 1000 }} km 的基準格線與半格平移做了重排。</p>
+
+<h2>敏感度檢查</h2>
+<p>一次只改一個因素：視窗大小、格線平移半格、每條路段等權重、24 與 72 箱、所有方位加 5°、最短路段 0 與 30 m、把彎道拆成短線、把取料範圍放大到 ±{{ study.check_margin_deg }}°。{% if m.analysis.sensitivity_complete %}以上都已完成，{{ flips }} 筆兩站比較出現排序翻轉。{% else %}這一份還沒有跑完整的敏感度檢查。{% endif %}</p>
+<p>視窗變大時格子數也變多（4、16、36 格），<i class="sym">I</i> 變大不能直接讀成空間差異變大。這是空間統計常見的可調整單元問題（MAUP）：單元的大小和位置會改變結果，<a href="https://gistbok-ltb.ucgis.org/current/concept/FC-07-026">UCGIS 的條目</a>有完整說明。分箱數不同時，<i class="sym">H</i> 的上限也不同，跨分箱請看 <i class="sym">H</i> 除以 ln B。</p>
+{% if margin %}
+<div class="scroll" tabindex="0" role="region" aria-label="取料範圍檢查">
+<table>
+<caption>取料範圍 ±{{ study.extract_margin_deg }}° 與 ±{{ study.check_margin_deg }}° 的主窗差異</caption>
+<thead><tr><th scope="col">站區</th><th scope="col">路長相對差</th><th scope="col"><i class="sym">H</i> 差（nat）</th><th scope="col">只在較小範圍的路段</th><th scope="col">只在較大範圍的路段</th><th scope="col">判定</th></tr></thead>
+<tbody>
+{% for s in stations %}{% set g = margin[s.code] %}
+<tr><th scope="row">{{ s.name_zh }}</th><td>{{ "%.2f%%" | format(g.length_relative_difference * 100) }}</td><td>{{ "%.4f" | format(g.h_abs_difference_nats) }}</td><td>{{ g.edges_only_in_base | length }}</td><td>{{ g.edges_only_in_check | length }}</td><td>{{ "邊界敏感" if g.boundary_sensitive else "未超過門檻" }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if real and "1000" in margin and margin["1000"].boundary_sensitive %}
+<p>臺北超過門檻，原因是市民大道高架道路：它在路網裡是一條六、七公里長的路段，較小的取料範圍把它截短，中點因此移動，其中一個方向在較大範圍下移出主窗。臺北的 <i class="sym">H</i> 會從 {{ rows["1000", main, "primary"].h_nats | f3 }} 變成 {{ rows["1000", main, "extract_margin_070"].h_nats | f3 }}，<i class="sym">I</i> 幾乎不變。首頁維持預先登記的基準值並加註。</p>
+{% endif %}
+{% endif %}
+
+<h2>已知限制</h2>
+<ul>
+  <li>資料是單一時間點的 OSM。各地志工標示的完整度和習慣不同，結果會跟著變。</li>
+  <li>分隔車道常畫成兩條平行線，會各算一次。這會加重幹道的方位。</li>
+  <li>基準用路段兩端點的連線當方位。長而彎的高架道路只得到一個方位，卻帶著整段長度歸到一格；「彎道拆成短線」的變體就是在檢查這件事。</li>
+  <li>每格只有一個數字，看不到格內更細的拼接。</li>
+  <li>不含歷史圖資，不推定任何道路的年代。</li>
+</ul>
+
+<h2>相關工作</h2>
+<p>方向熵的做法來自 <a href="https://doi.org/10.1007/s41109-019-0189-1">Boeing (2019)</a>，工具是 <a href="https://github.com/gboeing/osmnx">OSMnx</a>。該文用兩種算法：簡化路網不加權，以及未簡化路網按長度加權。這裡是簡化路段、端點方位、按長度加權，所以數字不能和該文的表直接比較。GitHub 上也有人把這套方法用在其他地方，例如<a href="https://github.com/andifathulms/morfologi-kota">印尼城市</a>與<a href="https://github.com/Ihsara/street-orientations">芬蘭和越南的城市</a>。這個專案的重點放在格內與格間的分解、重排對照和設定敏感度，不宣稱是首創。</p>
+</article>
+{% endblock %}

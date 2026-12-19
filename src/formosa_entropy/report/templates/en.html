@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block lang %}en{% endblock %}
+{% block title %}Formosa Entropy: English summary{% endblock %}
+{% block description %}An information decomposition of street orientation around six Taiwanese railway stations.{% endblock %}
+{% block skip %}Skip to main content{% endblock %}
+{% block navlabel %}Pages{% endblock %}
+{% block main %}
+<article class="prose">
+<h1>Could a city that looks disordered be several tidy grids side by side?</h1>
+<p>Street-orientation entropy puts every street in an area into one compass histogram. Two places can share the same histogram and still be organised very differently: one may consist of separate grids at different angles, the other may mix those angles everywhere.</p>
+<p>Formosa Entropy splits the overall entropy <i class="sym">H</i> into the average entropy within 1 km cells (<i class="sym">H_local</i>) and the mutual information between cell and direction (<i class="sym">I</i>). It does this for the same square window around {{ stations | length }} {{ "railway stations in western Taiwan" if real else "synthetic towns" }}, using one {{ "OpenStreetMap snapshot" if real else "generated street network" }}. It then shuffles the cell labels {{ study.permutations }} times to show how large <i class="sym">I</i> gets when position carries no information, and repeats the analysis while changing one setting at a time.</p>
+
+<h2>Results for the {{ main // 1000 }} km window</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+<caption>All entropies in nats. Segments are weighted by length.</caption>
+<thead><tr><th scope="col">Station</th><th scope="col">Segments</th><th scope="col">Road km</th><th scope="col"><i class="sym">H</i></th><th scope="col"><i class="sym">H_local</i></th><th scope="col"><i class="sym">I</i></th><th scope="col">Shuffled mean</th><th scope="col">Excess</th></tr></thead>
+<tbody>
+{% for s in stations %}{% set r = rows[s.code, main, "primary"] %}
+<tr><th scope="row">{{ s.name_en }}</th><td>{{ r.n_edges | n }}</td><td>{{ "%.1f" | format(r.length_km) }}</td><td>{{ r.h_nats | f3 }}</td><td>{{ r.local_h_nats | f3 }}</td><td>{{ r.mi_nats | f3 }}</td><td>{{ r.null_mean | f3 }}</td><td>{{ r.excess_nats | f3 }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h2>How to read it</h2>
+<ul>
+  <li>These numbers describe fixed windows around stations. They are not rankings of cities and say nothing about liveability, transport or planning quality.</li>
+  <li>Window size, grid position, weighting, bin count and the treatment of curved roads all change the comparisons. {% if m.analysis.sensitivity_complete %}Across the variants, {{ flips }} pairwise comparisons change sign.{% endif %} The atlas shows each one.</li>
+  <li>The shuffled range describes random placement. It is not a confidence interval.</li>
+  <li>Street angles today do not date a road.</li>
+</ul>
+{% if real %}
+<h2>Sources</h2>
+<p>Street data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL 1.0, extract by Geofabrik, current to {{ snapshot_date }}. Station coordinates from Taiwan Railway Corporation, Ltd. under the Open Government Data License, version 1.0. The entropy method follows <a href="https://doi.org/10.1007/s41109-019-0189-1">Boeing (2019)</a> and is checked against <a href="https://github.com/gboeing/osmnx">OSMnx</a>.</p>
+{% endif %}
+</article>
+{% endblock %}

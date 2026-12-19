@@ -30,7 +30,11 @@ dependencies = [
 fe = "formosa_entropy.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.14"]
+dev = [
+    "playwright==1.66.1",
+    "pytest>=8",
+    "ruff>=0.14",
+]
 
 [build-system]
 requires = ["hatchling"]
