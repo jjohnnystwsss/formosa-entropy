@@ -22,12 +22,14 @@
   </nav>
   {% endblock %}
 </header>
+{% block banners %}
 {% if not real %}
 <p class="banner" role="note">合成資料：這一份圖集用自造的路網產生，畫面中的「站」都不是真實地點。<span lang="en">Synthetic data, not real places.</span></p>
 {% endif %}
 {% if m.analysis.partial %}
 <p class="banner" role="note">部分結果（partial）：這一份只含 {{ stations | map(attribute="name_zh") | join("、") }}。</p>
 {% endif %}
+{% endblock %}
 <main id="main" tabindex="-1">
 {% block main %}{% endblock %}
 </main>

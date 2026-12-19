@@ -12,14 +12,19 @@
     <a href="index.html" hreflang="zh-Hant-TW">Interactive atlas (Chinese)</a>
   </nav>
 {% endblock %}
+{% block banners %}
+{% if not real %}
+<p class="banner" role="note">Synthetic data. The towns on this page do not exist.</p>
+{% endif %}
+{% if m.analysis.partial %}
+<p class="banner" role="note">Partial result covering only {{ stations | map(attribute="name_en") | join(", ") }}.</p>
+{% endif %}
+{% endblock %}
 {% block main %}
 {% set A = rows[pair[0], main, "primary"] %}
 {% set B = rows[pair[1], main, "primary"] %}
 {% set nameA = names[pair[0]].name_en %}
 {% set nameB = names[pair[1]].name_en %}
-{% if not real %}
-<p class="banner" role="note">Synthetic data. The towns on this page do not exist.</p>
-{% endif %}
 <article class="prose wide">
 <h1>Could a city that looks disordered be several tidy grids side by side?</h1>
 <p>A common way to measure street order is to put every street into one compass histogram and compute its entropy. Around the stations of {{ nameA }} and {{ nameB }} that number is {{ A.h_nats | f3 }} and {{ B.h_nats | f3 }} nats. The maps show what it hides: neighbourhoods that each follow their own angle.</p>
