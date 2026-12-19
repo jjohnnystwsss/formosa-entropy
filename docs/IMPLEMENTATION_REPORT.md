@@ -7,7 +7,7 @@
 - 里程碑 1 到 4 都完成。規格第 9 節的命令在乾淨 clone 裡依序跑過，五張彙總表和原工作目錄逐位元相同。
 - 先導數字全部重現。18 筆基準與 6 筆重排平均的最大差 5.0e-7 nat，是表格只有六位小數造成的；邊數完全相同，路長差小於 0.001 km。程式不讀先導數字，它們只放在 `tests/fixtures/pilot_tw01.csv` 供比對。
 - 臺北被標為邊界敏感。Johnny 於 2026-12-19 決定維持現版（±0.05°）並加註，不另開版本，見下方。
-- 沒有建立遠端 repo，沒有推送，也沒有部署。
+- 2026-12-19 經 Johnny 同意，推送到私有 repo `jjohnnystwsss/formosa-entropy`。沒有公開，也沒有部署。
 
 ## 命令與結果
 
@@ -110,7 +110,7 @@
 ## 限制與未驗證
 
 - `fe fetch` 沒有從 Geofabrik 實際下載過完整檔案。下載、續傳、版本改變與雜湊不符只用本機伺服器測過；2026-12-19 只確認日期檔網址仍可取得，ETag 與大小相符。
-- GitHub Actions 沒有實際跑過。Linux 與 Intel Mac 沒有測過。
+- GitHub Actions 的合成資料工作已在 Linux（ubuntu-latest）通過。手動觸發的真實快照工作沒有跑過，Intel Mac 與 Windows 沒有測過。
 - 自備且未登記雜湊的 PBF，如果剛好在區塊邊界截斷，程式無法察覺，只會在 manifest 加警告。
 - 沒有用螢幕閱讀器測過；Safari 與 Firefox 也沒有測過。
 - `cells.csv`、`bins.csv` 公開時是否屬於 ODbL 的衍生資料庫，沒有做法律判斷。
