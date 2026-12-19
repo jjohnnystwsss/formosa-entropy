@@ -1,0 +1,23 @@
+# 快照的身分以 SHA-256 為準。latest 會輪替，日期檔也可能下架；
+# 雜湊不符時必須另立新快照名稱並重算，不可覆寫 tw01。
+schema_version: 1
+snapshots:
+  tw01:
+    pbf:
+      filename: taiwan-latest.osm.pbf
+      url: https://download.geofabrik.de/asia/taiwan/taiwan-261218.osm.pbf
+      landing_page: https://download.geofabrik.de/asia/taiwan/
+      bytes: 335810386
+      sha256: a5c83daa12be00800da8a5ad9dddd005399f7b9748552790ad5251c125e7e0f4
+      replication_timestamp: "2026-12-18T21:21:19Z"
+      license: ODbL-1.0
+      license_url: https://www.openstreetmap.org/copyright
+      attribution: © OpenStreetMap contributors
+    stations:
+      filename: tra-stations.json
+      url: https://ods.railway.gov.tw/tra-ods-web/ods/download/dataResource/0518b833e8964d53bfea3f7691aea0ee
+      landing_page: https://data.gov.tw/dataset/33425
+      sha256: 57f12bc23fddd89f712912b1f8bcf43684f594132f866c823f479244edeb2d03
+      license: 政府資料開放授權條款－第1版
+      license_url: https://data.gov.tw/license
+      attribution: 國營臺灣鐵路股份有限公司 [2024] 臺鐵車站基本資料集

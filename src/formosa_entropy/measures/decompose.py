@@ -7,11 +7,8 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from ..errors import NumericCheckError
 from .orientation import FloatArray
-
-
-class NumericCheckError(RuntimeError):
-    """守恆式或上下界驗算失敗。"""
 
 
 @dataclass(frozen=True)

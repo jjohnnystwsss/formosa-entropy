@@ -1,0 +1,26 @@
+# 基準研究設定（規格 2.3）。改動任何一項都會產生新的 run_id。
+schema_version: 1
+stations: ["1000", "1210", "3300", "4080", "4220", "4400"]
+geographic_crs: EPSG:4326
+analysis_crs: EPSG:3826
+extract_margin_deg: 0.05
+window_side_m: [2000, 4000, 6000]
+primary_side_m: 4000
+grid_m: 1000
+bins: 36
+min_length_m: 10
+weight: length
+seed: 20261219
+permutations: 499
+
+# 以下是規格第 3、4、7 節寫在內文的設計門檻，集中在此以便稽核。
+check_margin_deg: 0.07
+sparse_n_eff: 20
+low_support_edges: 100
+small_gap_nats: 0.01
+margin_length_tolerance: 0.01
+margin_h_tolerance_nats: 0.01
+sensitivity:
+  bins: [24, 72]
+  bearing_offset_deg: 5
+  min_length_m: [0, 30]

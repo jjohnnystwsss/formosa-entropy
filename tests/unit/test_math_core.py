@@ -7,7 +7,8 @@ import numpy as np
 import osmnx as ox
 import pytest
 
-from formosa_entropy.measures.decompose import NumericCheckError, decompose, effective_n, verify
+from formosa_entropy.errors import NumericCheckError
+from formosa_entropy.measures.decompose import decompose, effective_n, verify
 from formosa_entropy.measures.orientation import (
     bin_centers,
     bin_edges,
