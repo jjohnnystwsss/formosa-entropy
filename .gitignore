@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# 原始圖資與可重建的向量圖層只留本機（ODbL）
+data/
+build/
+*.osm
+*.osm.pbf
+*.pbf
+*.graphml
+*.parquet
+*.part
+# 測試用的自造路網例外
+!tests/fixtures/*.osm
