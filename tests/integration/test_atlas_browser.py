@@ -207,6 +207,16 @@ def test_keyboard_only(open_page):
     assert "ca=3" in page.url
 
 
+def test_selected_option_stays_readable_on_hover(open_page):
+    page = open_page()
+    option = page.locator("#seg-side label", has=page.locator("input:checked"))
+    option.hover()
+    look = option.locator("span").evaluate(
+        "x => [getComputedStyle(x).color, getComputedStyle(x).backgroundColor]"
+    )
+    assert look == ["rgb(255, 255, 255)", "rgb(28, 43, 54)"]
+
+
 def test_north_is_up(open_page):
     page = open_page()
     tops = (

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real_snapshot:
+        description: 下載約 336 MB 的臺灣 PBF，重跑真實快照並比對先導數字
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest -q
+      - run: uv run fe demo --out build/demo
+
+  # 只在手動勾選時執行，平常的 push 與 PR 不會下載全臺圖資
+  real-snapshot:
+    if: github.event_name == 'workflow_dispatch' && inputs.real_snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - run: uv run fe fetch --snapshot tw01
+      - run: uv run fe build --snapshot tw01 --out build/tw01 --offline
+      - run: uv run fe analyze --run build/tw01 --sensitivity --offline
+      - run: uv run fe report --run build/tw01 --out build/tw01/public --offline
+      - run: uv run fe check --run build/tw01
+      - run: uv run pytest -q tests/snapshot

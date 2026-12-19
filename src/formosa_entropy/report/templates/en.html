@@ -26,7 +26,7 @@
 <h2>How to read it</h2>
 <ul>
   <li>These numbers describe fixed windows around stations. They are not rankings of cities and say nothing about liveability, transport or planning quality.</li>
-  <li>Window size, grid position, weighting, bin count and the treatment of curved roads all change the comparisons. {% if m.analysis.sensitivity_complete %}Across the variants, {{ flips }} pairwise comparisons change sign.{% endif %} The atlas shows each one.</li>
+  <li>Window size, grid position, weighting, bin count and the treatment of curved roads all change the comparisons. {% if m.analysis.sensitivity_complete and flips %}Across the variants, the order of two stations flips in {{ flips.h.n }} of {{ flips.h.of }} comparisons of <i class="sym">H</i> and {{ flips.mi.n }} of {{ flips.mi.of }} comparisons of <i class="sym">I</i>.{% endif %} The atlas shows each one.</li>
   <li>The shuffled range describes random placement. It is not a confidence interval.</li>
   <li>Street angles today do not date a road.</li>
 </ul>

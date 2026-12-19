@@ -11,6 +11,7 @@
   ];
   const STYLES = [["color", "顏色"], ["line", "線型"]];
   const GRIDS = [["primary", "基準"], ["grid_half_shift", "平移半格"]];
+  const GRID_NAMES = { primary: "基準格線", grid_half_shift: "平移半格的格線" };
   const METRICS = [
     ["h_nats", "H"], ["h_over_ln_bins", "H 除以 ln B"], ["mi_nats", "I"], ["excess_nats", "超額差"],
   ];
@@ -381,7 +382,7 @@
 
   /* ---- 重排 ---- */
   function drawNull(s, A, B, width) {
-    const setting = kmText(s.side) + "、" + GRIDS.find((g) => g[0] === s.grid)[1] + "格線";
+    const setting = kmText(s.side) + "、" + GRID_NAMES[s.grid];
     if (A.null_mean === null || B.null_mean === null) {
       return [el("p", { class: "verdict", "data-null": "none" }, "此設定未做重排（" + setting + "）。只有 " + kmText(D.primary_side) + " 的兩種格線有重排對照。")];
     }
@@ -548,7 +549,7 @@
     }
     if (images) drawCellRoses();
     $("status").textContent = "已顯示" + names[s.a] + "與" + names[s.b] + "，" + kmText(s.side) + "，" +
-      GRIDS.find((g) => g[0] === s.grid)[1] + "格線。" + (s.side === D.primary_side ? "" : "半格平移只在 " + kmText(D.primary_side) + " 計算。");
+      GRID_NAMES[s.grid] + "。" + (s.side === D.primary_side ? "" : "半格平移只在 " + kmText(D.primary_side) + " 計算。");
   }
 
   function tooltips() {

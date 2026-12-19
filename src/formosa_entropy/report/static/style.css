@@ -64,6 +64,7 @@ main > section.opening { padding-top: 1.5rem; }
 .plate figcaption b { display: block; }
 .opening .numbers { grid-column: 1 / -1; }
 .gridline { stroke: var(--grid); stroke-width: 0.014; }
+.plates .cell-text { paint-order: stroke; stroke: var(--sheet); stroke-width: 0.03; }
 .plates .gridline, .plates .cell-text { opacity: 0; transition: opacity 0.25s; }
 .plates.on .gridline, .plates.on .cell-text { opacity: 1; }
 
@@ -91,7 +92,7 @@ button, select { font: inherit; color: inherit; }
 .seg span { display: block; background: var(--sheet); border: 1px solid var(--muted);
   margin: 0 -1px -1px 0; padding: 0 0.8rem; line-height: 2.375rem;
   font-size: 0.9375rem; white-space: nowrap; }
-.seg input:hover:enabled + span { background: var(--grid-soft); }
+.seg input:hover:enabled:not(:checked) + span { background: var(--grid-soft); }
 .seg input:checked + span { background: var(--ink); color: #fff; }
 .seg input:disabled + span { color: #75858f; background: #e4eaec; }
 .seg input:focus-visible + span { outline: 3px solid var(--grid); outline-offset: -3px; }

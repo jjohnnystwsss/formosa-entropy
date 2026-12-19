@@ -48,8 +48,8 @@
 <p>固定每條路段的角度和長度，把格號隨機對調 {{ study.permutations }} 次，重算 <i class="sym">I</i>。種子是 {{ study.seed }} 加站碼。超額差是實際 <i class="sym">I</i> 減重排平均，可以是負的，也不能代回上面的恆等式。重排打散了相鄰街道彼此相似的特性，所以區間只描述隨機配置，不是信賴區間，也不是歷史成因的證據。只有 {{ main // 1000 }} km 的基準格線與半格平移做了重排。</p>
 
 <h2>敏感度檢查</h2>
-<p>一次只改一個因素：視窗大小、格線平移半格、每條路段等權重、24 與 72 箱、所有方位加 5°、最短路段 0 與 30 m、把彎道拆成短線、把取料範圍放大到 ±{{ study.check_margin_deg }}°。{% if m.analysis.sensitivity_complete %}以上都已完成，{{ flips }} 筆兩站比較出現排序翻轉。{% else %}這一份還沒有跑完整的敏感度檢查。{% endif %}</p>
-<p>視窗變大時格子數也變多（4、16、36 格），<i class="sym">I</i> 變大不能直接讀成空間差異變大。這是空間統計常見的可調整單元問題（MAUP）：單元的大小和位置會改變結果，<a href="https://gistbok-ltb.ucgis.org/current/concept/FC-07-026">UCGIS 的條目</a>有完整說明。分箱數不同時，<i class="sym">H</i> 的上限也不同，跨分箱請看 <i class="sym">H</i> 除以 ln B。</p>
+<p>一次只改一個因素：視窗大小、格線平移半格、每條路段等權重、24 與 72 箱、所有方位加 5°、最短路段 0 與 30 m、把彎道拆成短線、把取料範圍放大到 ±{{ study.check_margin_deg }}°。{% if m.analysis.sensitivity_complete %}以上都已完成。{% if flips %}任兩站逐一比較，<i class="sym">H</i> 的排序在 {{ flips.h.of }} 筆中翻轉 {{ flips.h.n }} 筆，<i class="sym">I</i> 在 {{ flips.mi.of }} 筆中翻轉 {{ flips.mi.n }} 筆。{% endif %}{% else %}這一份還沒有跑完整的敏感度檢查。{% endif %}</p>
+<p>視窗變大時格子數也變多（4、16、36 格），<i class="sym">I</i> 變大不能直接讀成空間差異變大。這是空間統計常見的可調整單元問題（MAUP）：單元的大小和位置會改變結果，<a href="https://gistbok-ltb.ucgis.org/current/concept/FC-07-026">UCGIS 的條目</a>有說明。分箱數不同時，<i class="sym">H</i> 的上限也不同，跨分箱請看 <i class="sym">H</i> 除以 ln B。</p>
 {% if margin %}
 <div class="scroll" tabindex="0" role="region" aria-label="取料範圍檢查">
 <table>

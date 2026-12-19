@@ -218,7 +218,10 @@ def render(run: Path, out: Path) -> dict:
         "margin": margin,
         "notes": note_figures(edges) if real and set(NOTE_STATIONS) <= set(codes) else None,
         "snapshot_date": (manifest["source"]["header_timestamp"] or "")[:10],
-        "flips": int(comparisons["ordering_flip"].eq(True).sum()),
+        "flips": {
+            metric: {"n": int(g["ordering_flip"].eq(True).sum()), "of": len(g)}
+            for metric, g in comparisons.groupby("metric")
+        },
         "opening": data["opening"],
         "tables": TABLES,
     }
