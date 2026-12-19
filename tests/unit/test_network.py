@@ -1,4 +1,4 @@
-"""F03、F04、F06：路段過濾、平行路與方格歸屬。"""
+"""路段過濾、平行路與方格歸屬。"""
 
 import math
 
@@ -33,7 +33,7 @@ def edges_from(table, **changes):
     return station_edges(table.assign(**changes) if changes else table, STATION, STUDY)
 
 
-# --- F03 ------------------------------------------------------------------------------
+# --- 哪些路段會計入 ----------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -49,7 +49,7 @@ def edges_from(table, **changes):
         (1, 2, Point(0, 0), 50.0, 10.0, "invalid_geometry"),
     ],
 )
-def test_f03_inclusion_state(u, v, geometry, length, bearing, state):
+def test_inclusion_state(u, v, geometry, length, bearing, state):
     assert inclusion_state(u, v, geometry, length, bearing, 10.0) == state
 
 
@@ -61,7 +61,7 @@ def _hand_table(rows):
     return frame
 
 
-def test_f03_only_valid_edges_are_counted():
+def test_only_valid_edges_are_counted():
     table = _hand_table(
         [
             (1, 1, 0, 0, 0, 80.0, math.nan, "self_loop"),
@@ -80,7 +80,7 @@ def test_f03_only_valid_edges_are_counted():
     assert zero.summary["n_edges"] == 2
 
 
-def test_f03_no_valid_edges_is_empty_not_zero():
+def test_no_valid_edges_is_empty_not_zero():
     table = _hand_table([(1, 2, 0, 0, 0, 5.0, 0.0, "short")])
     v = Variant("primary", 4000, "", 36, 10.0, permute=True)
     result = evaluate("9001", table, None, v, STUDY)
@@ -92,7 +92,7 @@ def test_f03_no_valid_edges_is_empty_not_zero():
     assert result.cells["h_cell"].isna().all()
 
 
-# --- F04 ------------------------------------------------------------------------------
+# --- 正反向副本與平行路 ----------------------------------------
 
 
 @pytest.fixture(scope="module")
@@ -110,7 +110,7 @@ def parallel_network(tmp_path_factory):
     return load_network(path, STUDY), (a, z)
 
 
-def test_f04_reverse_copy_counts_once_parallel_road_stays(parallel_network):
+def test_reverse_copy_counts_once_parallel_road_stays(parallel_network):
     net, (a, z) = parallel_network
     assert net.stats["directed_edges_simplified"] == 2 * net.stats["undirected_edges"]
     between = net.edges[net.edges[["u", "v"]].apply(lambda r: set(r) == {a, z}, axis=1)]
@@ -150,10 +150,10 @@ def test_length_is_osmnx_length_not_projected_length(parallel_network):
         assert row.length_m == lookup[row.u, row.v, row.key]
 
 
-# --- F06 ------------------------------------------------------------------------------
+# --- 視窗與方格的邊界 ----------------------------------------
 
 
-def test_f06_window_and_cell_boundaries():
+def test_window_and_cell_boundaries():
     grid = Grid(4000, 1000)
     below = np.nextafter(2000.0, 0)
     dx = np.array([0.0, -2000.0, below, 2000.0, 0.0, -2000.0000001])
@@ -167,7 +167,7 @@ def test_f06_window_and_cell_boundaries():
         assign_cells([2000.0], [0.0], grid)
 
 
-def test_f06_half_shift_formula_matches_spec():
+def test_half_shift_formula():
     rng = np.random.default_rng(2)
     dx, dy = rng.uniform(-2000, 2000, (2, 500))
     _, row, col = assign_cells(dx, dy, Grid(4000, 1000, shifted=True))
@@ -177,7 +177,7 @@ def test_f06_half_shift_formula_matches_spec():
     assert Grid(4000, 1000, shifted=True).bounds(0, 4) == (1500, -2000, 2000, -1500)
 
 
-def test_f06_crossing_edges_count_once_at_full_length(tmp_path):
+def test_crossing_edges_count_once_at_full_length(tmp_path):
     b = OsmXmlBuilder()
     # 一條跨出東側視窗界、中點在界內；一條中點在界外；一條中點在站點旁
     ways = [((1500, 100), (2300, 100)), ((1900, 300), (2500, 300)), ((-290, 5), (310, 5))]

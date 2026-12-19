@@ -1,4 +1,4 @@
-"""以 OSMnx 把道路 XML 變成無向路段表（規格 3.2）。圖只簡化一次，投影只用在幾何副本。"""
+"""以 OSMnx 把道路 XML 變成無向路段表。圖只簡化一次，投影只用在幾何副本。"""
 
 from __future__ import annotations
 
@@ -137,7 +137,7 @@ def osmnx_entropy(
 
 
 def curve_segments(edges: gpd.GeoDataFrame) -> pd.DataFrame:
-    """把折線拆成相鄰頂點的短線，算各段真北方位與球面距離（規格第 7 節「彎道」）。
+    """把折線拆成相鄰頂點的短線，算各段真北方位與球面距離，供「彎道拆成短線」的變體使用。
 
     方位與距離都用 OSMnx 的球面公式，直線路段因此得到和基準完全相同的方位。
     """

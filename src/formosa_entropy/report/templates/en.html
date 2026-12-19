@@ -1,20 +1,74 @@
 {% extends "base.html" %}
+{% set h = '<i class="sym">H</i>' | safe %}
+{% set hl = '<i class="sym">H_local</i>' | safe %}
+{% set mi = '<i class="sym">I</i>' | safe %}
 {% block lang %}en{% endblock %}
-{% block title %}Formosa Entropy: English summary{% endblock %}
-{% block description %}An information decomposition of street orientation around six Taiwanese railway stations.{% endblock %}
+{% block title %}Formosa Entropy: are disordered cities made of tidy grids?{% endblock %}
+{% block description %}An information decomposition of street orientation around six Taiwanese railway stations, with shuffled baselines and sensitivity checks.{% endblock %}
 {% block skip %}Skip to main content{% endblock %}
-{% block navlabel %}Pages{% endblock %}
+{% block nav %}
+  <nav aria-label="Pages">
+    <a href="en.html" aria-current="page">English summary</a>
+    <a href="index.html" hreflang="zh-Hant-TW">Interactive atlas (Chinese)</a>
+  </nav>
+{% endblock %}
 {% block main %}
-<article class="prose">
+{% set A = rows[pair[0], main, "primary"] %}
+{% set B = rows[pair[1], main, "primary"] %}
+{% set nameA = names[pair[0]].name_en %}
+{% set nameB = names[pair[1]].name_en %}
+{% if not real %}
+<p class="banner" role="note">Synthetic data. The towns on this page do not exist.</p>
+{% endif %}
+<article class="prose wide">
 <h1>Could a city that looks disordered be several tidy grids side by side?</h1>
-<p>Street-orientation entropy puts every street in an area into one compass histogram. Two places can share the same histogram and still be organised very differently: one may consist of separate grids at different angles, the other may mix those angles everywhere.</p>
-<p>Formosa Entropy splits the overall entropy <i class="sym">H</i> into the average entropy within 1 km cells (<i class="sym">H_local</i>) and the mutual information between cell and direction (<i class="sym">I</i>). It does this for the same square window around {{ stations | length }} {{ "railway stations in western Taiwan" if real else "synthetic towns" }}, using one {{ "OpenStreetMap snapshot" if real else "generated street network" }}. It then shuffles the cell labels {{ study.permutations }} times to show how large <i class="sym">I</i> gets when position carries no information, and repeats the analysis while changing one setting at a time.</p>
+<p>A common way to measure street order is to put every street into one compass histogram and compute its entropy. Around the stations of {{ nameA }} and {{ nameB }} that number is {{ A.h_nats | f3 }} and {{ B.h_nats | f3 }} nats. The maps show what it hides: neighbourhoods that each follow their own angle.</p>
 
-<h2>Results for the {{ main // 1000 }} km window</h2>
+<figure class="pairmap">
+  <div class="two">
+  {% for c in pair %}
+    <div>
+      <h2 class="small">{{ names[c].name_en }}</h2>
+      <img src="maps/{{ c }}-{{ main }}-color.png" width="1200" height="1310" alt="Streets within a {{ main // 1000 }} km square around {{ names[c].name_en }} station, coloured by bearing. Patches of one colour are areas whose streets share an angle.">
+    </div>
+  {% endfor %}
+  </div>
+  <div class="key" aria-label="Colour key"><span>Street bearing</span>
+  {% for color in axis_colors %}
+    <span><i style="background:{{ color }}"></i>{{ loop.index0 * 10 }}°/{{ loop.index0 * 10 + 90 }}°</span>
+  {% endfor %}
+  </div>
+  <figcaption>{{ main // 1000 }} km × {{ main // 1000 }} km windows centred on each station. Colours repeat every 90°, so perpendicular streets match and a regular grid shows as one colour.{% if real %} Map data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL 1.0.{% endif %}</figcaption>
+</figure>
+
+<h2>Split one number into two</h2>
+<p>Lay a 1 km grid over the window. The overall entropy {{ h }} then splits exactly into two parts: the average entropy inside the cells ({{ hl }}) and the mutual information between cell and direction ({{ mi }}). {{ mi }} is how much knowing the cell tells you about which way a street runs. A patchwork of separate grids has a high {{ mi }}. The same angles mixed together everywhere give {{ mi }} near zero, with the same overall histogram.</p>
+
+<h2>Is that more than chance?</h2>
+<p>With few streets and many cells, {{ mi }} is above zero even when position means nothing. So the cell labels are shuffled among street segments {{ study.permutations }} times to see how large {{ mi }} gets by itself.</p>
+<figure class="nullplot">
+  <div class="null-rows">
+  {% for x in en.rows %}
+    <div class="null-name">{{ x.name }}</div>
+    <div class="null-track" role="img" aria-label="{{ x.name }}: observed {{ x.r.mi_nats | f3 }}, shuffled mean {{ x.r.null_mean | f3 }}, shuffled range {{ x.r.null_q025 | f3 }} to {{ x.r.null_q975 | f3 }}">
+      {% for t in en.ticks %}<span class="tick" style="left:{{ "%.3f" | format(100 * t / en.scale) }}%"></span>{% endfor %}
+      <span class="join" style="left:{{ "%.3f" | format(x.mean) }}%;width:{{ "%.3f" | format(x.mi - x.mean) }}%"></span>
+      <span class="band" style="left:{{ "%.3f" | format(x.low) }}%;width:{{ "%.3f" | format(x.width) }}%"></span>
+      <span class="mean" style="left:{{ "%.3f" | format(x.mean) }}%"></span>
+      <span class="dot" style="left:{{ "%.3f" | format(x.mi) }}%"></span>
+    </div>
+  {% endfor %}
+    <div></div>
+    <div class="null-axis">{% for t in en.ticks %}<span style="left:{{ "%.3f" | format(100 * t / en.scale) }}%">{{ "%.1f" | format(t) }}</span>{% endfor %}</div>
+  </div>
+  <figcaption>Dot: observed {{ mi }}, in nats. Grey bar: middle 95% of shuffled values, with a line at their mean. The bar describes random placement; it is not a confidence interval.</figcaption>
+</figure>
+<p>{% if en.all_above %}At every station the observed value lies above the shuffled range. {% endif %}{% if en.order_changes %}The baseline changes some comparisons, though. Between {{ nameA }} and {{ nameB }}, {{ nameA if A.mi_nats > B.mi_nats else nameB }} has the higher {{ mi }}, but {{ nameA if A.excess_nats > B.excess_nats else nameB }} is higher once the shuffled mean is subtracted. {% endif %}{% if en.fewest == en.top_null %}{{ en.fewest }} has the fewest segments, so shuffling alone already produces a large value there. {% endif %}</p>
+
 <div class="scroll" tabindex="0" role="region" aria-label="Results table">
 <table>
-<caption>All entropies in nats. Segments are weighted by length.</caption>
-<thead><tr><th scope="col">Station</th><th scope="col">Segments</th><th scope="col">Road km</th><th scope="col"><i class="sym">H</i></th><th scope="col"><i class="sym">H_local</i></th><th scope="col"><i class="sym">I</i></th><th scope="col">Shuffled mean</th><th scope="col">Excess</th></tr></thead>
+<caption>{{ main // 1000 }} km window, 1 km cells. Entropies in nats, segments weighted by length.</caption>
+<thead><tr><th scope="col">Station</th><th scope="col">Segments</th><th scope="col">Road km</th><th scope="col">{{ h }}</th><th scope="col">{{ hl }}</th><th scope="col">{{ mi }}</th><th scope="col">Shuffled mean</th><th scope="col">Excess</th></tr></thead>
 <tbody>
 {% for s in stations %}{% set r = rows[s.code, main, "primary"] %}
 <tr><th scope="row">{{ s.name_en }}</th><td>{{ r.n_edges | n }}</td><td>{{ "%.1f" | format(r.length_km) }}</td><td>{{ r.h_nats | f3 }}</td><td>{{ r.local_h_nats | f3 }}</td><td>{{ r.mi_nats | f3 }}</td><td>{{ r.null_mean | f3 }}</td><td>{{ r.excess_nats | f3 }}</td></tr>
@@ -23,16 +77,63 @@
 </table>
 </div>
 
-<h2>How to read it</h2>
+{% if m.analysis.sensitivity_complete and flips %}
+<h2>Does it survive a change of settings?</h2>
+<p>Often, but not always. Each check changes one thing: window size, grid position, weighting, number of bins, bin origin, minimum segment length, treatment of curved roads, or the area read from the source file. Comparing every pair of stations, the order flips in {{ flips.h.n }} of {{ flips.h.of }} comparisons of {{ h }} and {{ flips.mi.n }} of {{ flips.mi.of }} comparisons of {{ mi }}.</p>
+{% if real and "1210" in names and "4220" in names %}
+<p>The clearest case is Hsinchu. A segment normally gets one bearing, from its first to its last point. If curved roads are split into short straight pieces instead, {{ mi }} for Hsinchu falls from {{ rows["1210", main, "primary"].mi_nats | f3 }} to {{ rows["1210", main, "curve_segments"].mi_nats | f3 }}, below Tainan at {{ rows["4220", main, "curve_segments"].mi_nats | f3 }}. {{ rows["1210", main, "primary"].sparse_cells }} of its {{ (main // study.grid_m) ** 2 }} cells hold few roads, so a handful of long, winding ones carry a lot of weight.</p>
+{% endif %}
+{% if real and "1000" in margin and margin["1000"].boundary_sensitive %}
+<p>Taipei depends on how much surrounding road is read in. An elevated road about 7 km long is cut short by the baseline extract. With a wider one, {{ h }} rises from {{ rows["1000", main, "primary"].h_nats | f3 }} to {{ rows["1000", main, "extract_margin_070"].h_nats | f3 }} while {{ mi }} barely moves. The table keeps the baseline value.</p>
+{% endif %}
+{% endif %}
+
+<h2>Open the interactive atlas</h2>
+<p>The atlas compares any two stations at three window sizes, shows each cell, and lists every sensitivity check. Its interface is in Traditional Chinese; this is what the controls say.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Guide to the controls">
+<table class="guide">
+<thead><tr><th scope="col">Label</th><th scope="col">Meaning</th><th scope="col">Options, left to right</th></tr></thead>
+<tbody>
+<tr><th scope="row" lang="zh-Hant-TW">甲站、乙站</th><td>First and second station</td><td>{{ stations | map(attribute="name_en") | join(", ") }}</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">範圍邊長</th><td>Window side</td><td>{% for s in study.window_side_m %}{{ s // 1000 }} km{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">1 km 格線</th><td>Grid position</td><td>baseline, shifted by half a cell</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">街道畫法</th><td>Street style</td><td>colour, line pattern</td></tr>
+<tr><th scope="row" lang="zh-Hant-TW">格子顯示</th><td>Cell layer</td><td>streets only, dominant bearing, entropy in the cell, contribution to {{ mi }}, effective sample size</td></tr>
+</tbody>
+</table>
+</div>
 <ul>
-  <li>These numbers describe fixed windows around stations. They are not rankings of cities and say nothing about liveability, transport or planning quality.</li>
-  <li>Window size, grid position, weighting, bin count and the treatment of curved roads all change the comparisons. {% if m.analysis.sensitivity_complete and flips %}Across the variants, the order of two stations flips in {{ flips.h.n }} of {{ flips.h.of }} comparisons of <i class="sym">H</i> and {{ flips.mi.n }} of {{ flips.mi.of }} comparisons of <i class="sym">I</i>.{% endif %} The atlas shows each one.</li>
-  <li>The shuffled range describes random placement. It is not a confidence interval.</li>
-  <li>Street angles today do not date a road.</li>
+  <li><a href="index.html#a={{ pair[0] }}&amp;b={{ pair[1] }}&amp;side={{ main }}&amp;grid=primary&amp;layer=dir&amp;style=color" hreflang="zh-Hant-TW">{{ nameA }} and {{ nameB }}, dominant bearing in each cell</a></li>
+  <li><a href="index.html#a={{ pair[0] }}&amp;b={{ pair[1] }}&amp;side={{ main }}&amp;grid=grid_half_shift&amp;layer=contrib&amp;style=color" hreflang="zh-Hant-TW">The same pair with the grid shifted, showing each cell’s contribution to {{ mi }}</a></li>
+  <li><a href="data/summary.csv" download>Download the summary table (CSV)</a>, with <a href="data/README.txt">notes on columns and licence</a></li>
+</ul>
+
+<h2>Method in brief</h2>
+<ol>
+  <li>{% if real %}Take public streets from trunk road to living street out of one OpenStreetMap extract for Taiwan.{% else %}Generate a small street network.{% endif %} Service roads, ramps, footpaths and cycleways are left out.</li>
+  <li>Build and simplify the graph with OSMnx, so a segment runs from junction to junction. Its bearing is the line between its ends.</li>
+  <li>Assign each segment to the cell holding its midpoint. Weight it by length, half to its bearing and half to the opposite one, in {{ study.bins }} bins.</li>
+  <li>Compute {{ h }}, {{ hl }} and {{ mi }}. {{ h }} is checked against the public OSMnx function on the same segments; the largest difference is {{ "%.0e" | format(q.analysis.osmnx_max_abs_error_nats) }} nats.</li>
+</ol>
+
+<h2>What this does not show</h2>
+<ul>
+  <li>The figures describe fixed windows around stations. They are not rankings of cities and say nothing about liveability, transport or planning quality.</li>
+  <li>The angle of a street today does not tell you when it was built.</li>
+  <li>Larger windows contain more cells, so a larger {{ mi }} there does not mean greater spatial difference.</li>
+  <li>OpenStreetMap coverage varies, and divided roads drawn as two lines count twice.</li>
 </ul>
 {% if real %}
-<h2>Sources</h2>
-<p>Street data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL 1.0, extract by Geofabrik, current to {{ snapshot_date }}. Station coordinates from Taiwan Railway Corporation, Ltd. under the Open Government Data License, version 1.0. The entropy method follows <a href="https://doi.org/10.1007/s41109-019-0189-1">Boeing (2019)</a> and is checked against <a href="https://github.com/gboeing/osmnx">OSMnx</a>.</p>
+<p>The entropy measure follows <a href="https://doi.org/10.1007/s41109-019-0189-1">Boeing (2019)</a>, who compared 100 cities. That study used unweighted simplified networks and length-weighted unsimplified ones; this one weights simplified segments by length, so the figures are not directly comparable.</p>
 {% endif %}
 </article>
+{% endblock %}
+{% block footer %}
+{% if real %}
+  <p>Street data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Extract by <a href="https://download.geofabrik.de/asia/taiwan/">Geofabrik</a>, current to {{ snapshot_date }}. The maps are drawn from a filtered and simplified derivative; the method and code that produce it are in the <a href="{{ repository }}">repository</a>. The summary tables are also offered under ODbL 1.0.</p>
+  <p>Station coordinates: Taiwan Railway Corporation, Ltd. [2024], Basic station information dataset. The Open Data is made available to the public under the <a href="https://data.gov.tw/license">Open Government Data License</a>, User can make use of it when complying to the condition and obligation of its terms.</p>
+{% else %}
+  <p>Everything on this page is generated. No external map data is used. 合成資料。</p>
+{% endif %}
+  <p>Data version <code>{{ m.run_id }}</code>, analysis version <code>{{ m.analysis.analysis_id }}</code>. Code under the MIT licence.</p>
 {% endblock %}

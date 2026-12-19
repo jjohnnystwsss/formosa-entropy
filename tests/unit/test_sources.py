@@ -1,4 +1,4 @@
-"""F09 與來源層：站表核對、雜湊、續傳、截斷。"""
+"""來源層：站表核對、雜湊、續傳、截斷。"""
 
 import hashlib
 import json
@@ -47,11 +47,11 @@ def test_official_match_gives_no_issue():
         ([], "code_not_unique"),
     ],
 )
-def test_f09_official_problems_are_listed(rows, kind):
+def test_official_problems_are_listed(rows, kind):
     assert [i["kind"] for i in diff_stations(rows, [HSINCHU])] == [kind]
 
 
-def test_f09_swapped_coordinates_stop_the_run(tmp_path):
+def test_swapped_coordinates_stop_the_run(tmp_path):
     path = tmp_path / "s.json"
     path.write_text(json.dumps(official(gps="120.97157 24.80157")), encoding="utf-8")
     with pytest.raises(SourceError, match="寫反"):

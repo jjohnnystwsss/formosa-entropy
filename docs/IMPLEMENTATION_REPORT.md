@@ -1,29 +1,28 @@
 # 實作報告，v0.1
 
-日期 2026-12-19（臺北）。規格為 `Formosa-Entropy-v0.1-SPEC.md`。
+日期 2026-12-19（臺北）。這份報告記錄怎麼驗證結果、花多少資源、結果對設定有多敏感，以及哪些事沒有測過。
 
 ## 結論
 
-- 里程碑 1 到 4 都完成。規格第 9 節的命令在乾淨 clone 裡依序跑過，五張彙總表和原工作目錄逐位元相同。
-- 先導數字全部重現。18 筆基準與 6 筆重排平均的最大差 5.0e-7 nat，是表格只有六位小數造成的；邊數完全相同，路長差小於 0.001 km。程式不讀先導數字，它們只放在 `tests/fixtures/pilot_tw01.csv` 供比對。
-- 臺北被標為邊界敏感。Johnny 於 2026-12-19 決定維持現版（±0.05°）並加註，不另開版本，見下方。
-- 2026-12-19 經 Johnny 同意，推送到私有 repo `jjohnnystwsss/formosa-entropy`。沒有公開，也沒有部署。
+- 從乾淨 clone 依序跑完整套命令，五張彙總表和原工作目錄逐位元相同。
+- 寫這個套件之前，曾用同一份快照、站表與套件版本另外算過一次。18 筆基準與 6 筆重排平均全部重現，最大差 5.0e-7 nat，是參考值只記到六位小數造成的；路段數完全相同，路長差小於 0.001 km。參考值放在 `tests/fixtures/reference_tw01.csv`，分析程式不讀它。
+- 臺北對取料範圍敏感。基準維持 ±0.05°，並在圖集加註，原因見下方。
 
 ## 命令與結果
 
 | 命令 | 結果 |
 |---|---|
-| `uv sync --frozen` | 成功，規格列的版本全部有 macOS arm64 wheel |
+| `uv sync --frozen` | 成功，macOS arm64 全部有現成 wheel |
 | `uv run fe demo --out build/demo` | 成功，`fe check` 內含在流程中 |
 | `uv run fe fetch --snapshot tw01` | 本機檔案雜湊相符，未重新下載；六站座標與官方 JSON 相符 |
 | `uv run fe build --snapshot tw01 --config configs/study-v1.yaml --out build/tw01 --offline` | run `tw01-19c0b9984714`，28,949 條路段 |
 | `uv run fe analyze --run build/tw01 --sensitivity --offline` | 72 種站區設定，與 OSMnx 最大差 5.8e-15 nat |
 | `uv run fe report --run build/tw01 --out build/tw01/public --offline` | 36 張地圖，共 10.6 MB |
 | `uv run fe check --run build/tw01` | 通過；從 CSV 重算的守恆誤差都小於 2e-15 |
-| `uv run pytest -q` | 112 通過（含本機真實快照 3 項；沒有快照時這 3 項略過） |
+| `uv run pytest -q` | 全部通過；沒有本機真實快照時，相關的測試會略過 |
 | `uv run ruff check .`、`ruff format --check .` | 通過 |
 
-版本：Python 3.12.13、osmium 4.4.0、OSMnx 2.2.0、NetworkX 3.7、NumPy 2.5.5、GeoPandas 1.2.1、Shapely 2.2.0、pyproj 3.8.0、SciPy 1.17.0，和先導試算相同。
+版本：Python 3.12.13、osmium 4.4.0、OSMnx 2.2.0、NetworkX 3.7、NumPy 2.5.5、GeoPandas 1.2.1、Shapely 2.2.0、pyproj 3.8.0、SciPy 1.17.0，和參考值使用的版本相同。
 
 ## 資源
 
@@ -75,21 +74,23 @@
 
 ### 臺北的邊界敏感
 
-取料範圍從 ±0.05° 放大到 ±0.07°，臺北主窗路長差 1.94%、H 差 0.0186 nat，兩項都超過規格門檻。其他五站沒有任何差異。
+取料範圍從 ±0.05° 放大到 ±0.07°，臺北主窗路長差 1.94%、H 差 0.0186 nat，都超過事先定的門檻（1% 與 0.01 nat）。其他五站沒有任何差異。
 
 原因是市民大道高架道路。它簡化後是一條 6 到 7 km 的路段，±0.05° 把它截短；放大後一個方向的路段變成 7.44 km，另一個方向的中點移出主窗。
 
-檢視時用 `configs/study-v1-margin-review.yaml` 單獨跑臺北的 ±0.10° 與 ±0.15°：主窗結果都和 ±0.07° 相同（2,891 段，H 3.0675，I 0.5140，超額差 0.3881）。所以取料範圍夠大時，臺北的 H 是 3.068。規格的做法是檢視後另開版本；Johnny 決定維持 ±0.05° 的基準，由圖集首頁的「邊界敏感」提示和方法頁的說明交代這個差距。6 km 視窗也有小變動（H 從 3.2395 變成 3.2378）。
+檢視時用 `configs/study-v1-margin-review.yaml` 單獨跑臺北的 ±0.10° 與 ±0.15°：主窗結果都和 ±0.07° 相同（2,891 段，H 3.0675，I 0.5140，超額差 0.3881）。所以取料範圍夠大時，臺北的 H 是 3.068。目前維持 ±0.05° 的基準，由圖集的「邊界敏感」提示和方法頁交代這個差距。6 km 視窗也有小變動（H 從 3.2395 變成 3.2378）。
 
-## 驗收對照
+## 測試涵蓋
 
-| 編號 | 測試 |
+| 主題 | 測試 |
 |---|---|
-| F01、F02、F05、F07、F08 | `tests/unit/test_math_core.py`，含 OSMnx 整體與逐格核對 |
-| F03、F04、F06 | `tests/unit/test_network.py` |
-| F09 | `tests/unit/test_sources.py`、`tests/integration/test_pipeline.py` |
-| F10 | `tests/integration/test_atlas_browser.py`，以 `file://` 開啟並攔截連外請求；殘影測試做過兩種突變，都會失敗 |
-| 真實快照 | `tests/snapshot/test_tw01.py`，含以 OSMnx 逐格重算 H_local |
+| 分箱、分解、重排，含 OSMnx 整體與逐格核對 | `tests/unit/test_math_core.py` |
+| 路段過濾、平行路、視窗與方格邊界 | `tests/unit/test_network.py` |
+| 站表與圖資的核對、續傳、截斷時保留舊結果 | `tests/unit/test_sources.py`、`tests/integration/test_pipeline.py` |
+| 署名、白名單、離線資源、結束碼 | `tests/integration/test_report.py` |
+| 瀏覽器互動，以 `file://` 開啟並攔截連外請求；殘影測試做過兩種突變，都會失敗 | `tests/integration/test_atlas_browser.py` |
+| 以 `/formosa-entropy/` 子路徑走過所有站內連結 | `tests/integration/test_pages.py` |
+| 真實快照，需要本機資料 | `tests/snapshot/test_tw01.py`，含以 OSMnx 逐格重算 H_local |
 
 另在瀏覽器實際操作真實資料的圖集，桌機 1280 px 與手機 390 px：開場格線、切換格線與尺度、鍵盤移動與選格、網址還原、授權連結。主控台沒有錯誤，390 px 沒有橫向溢出。
 
@@ -98,13 +99,11 @@
 - 中點緊貼右界時，相加捨入讓格號溢位到下一列。
 - 滑鼠停在已選取的選項上時變成淺底白字，看不見。
 
-## 和規格不同的地方
+## 實作上的取捨
 
-- 抽取用 `KeyFilter("highway")` 再於 Python 分類，沒有用 `TagFilter` 白名單。選出的道路相同，但可以在同一次串流裡統計未納入的類型。
-- `summary.csv` 多了 `n_bins`、`h_over_ln_bins`、`weight_unit`；`cells.csv` 多了 `cell_id`；另有 `comparisons.csv`、`runtime.json`。
-- 六站共用一份聯集 XML，與先導試算相同。
-- 圖集第 2、3 項（雙站比較、格子差異）合用同一組地圖，格子圖層在 2 與 6 km 也能看，不只 4 km。
-- 地圖只畫計入統計的路段。底圖有顏色與線型兩版。
+- 抽取時先取所有 `highway`，再於 Python 分類，這樣同一次串流就能統計沒有納入的道路類型。
+- 六站共用一份聯集 XML，只簡化一次。
+- 地圖只畫計入統計的路段，底圖有顏色與線型兩版。
 - 彎道變體的方位與距離用 OSMnx 的球面公式，直線路段才會和基準完全一致。
 
 ## 限制與未驗證
@@ -113,6 +112,6 @@
 - GitHub Actions 的合成資料工作已在 Linux（ubuntu-latest）通過。手動觸發的真實快照工作沒有跑過，Intel Mac 與 Windows 沒有測過。
 - 自備且未登記雜湊的 PBF，如果剛好在區塊邊界截斷，程式無法察覺，只會在 manifest 加警告。
 - 沒有用螢幕閱讀器測過；Safari 與 Firefox 也沒有測過。
-- `cells.csv`、`bins.csv` 公開時是否屬於 ODbL 的衍生資料庫，沒有做法律判斷。
+- `cells.csv`、`bins.csv` 是否屬於 ODbL 的衍生資料庫沒有定論，所以直接以 ODbL 1.0 提供。對授權條款的解讀寫在 `DATA_SOURCES.md`，不是法律意見。
 - 臺南筆記只根據論文摘要。臺南路網歷史量化研究因網站要求驗證碼而沒有讀到，未引用。
 - 臺北圖上的偏角峰值是 14° 到 15°，文獻寫 13 度，差異原因未查。

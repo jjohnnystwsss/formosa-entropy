@@ -211,3 +211,35 @@ summary { cursor: pointer; color: var(--a); padding: 0.35rem 0; width: fit-conte
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .controls, .primary, .skip { display: none; } html { background: #fff; } }
+
+/* 英文展示頁 */
+.prose.wide { max-width: none; }
+.prose.wide > :not(figure) { max-width: 48rem; }
+.prose.wide h1 { max-width: 44rem; font-size: clamp(1.9rem, 1.3rem + 2vw, 2.75rem); }
+.prose .small { font-size: 1.125rem; margin: 0 0 0.5rem; }
+.prose figure { margin: 2rem 0; }
+.prose figcaption { color: var(--muted); font-size: 0.9375rem; max-width: 48rem; }
+.pairmap .two { gap: 2rem; }
+.pairmap img { display: block; width: 100%; height: auto; }
+.pairmap .key { margin: 1rem 0 0.5rem; }
+.nullplot { max-width: 60rem; }
+.null-rows { background: var(--sheet); display: grid; grid-template-columns: 6.5rem 1fr;
+  padding: 1rem 1.5rem 0.75rem 1rem; }
+.null-name { font-weight: 700; line-height: 2.5rem; }
+.null-track { position: relative; height: 2.5rem; }
+.null-track span { position: absolute; top: 50%; }
+.null-track .tick { top: 0; height: 100%; border-left: 1px solid var(--line); }
+.null-track .join { border-top: 1.5px solid var(--ink); }
+.null-track .band { height: 1rem; margin-top: -0.5rem; background: #8b9aa3; }
+.null-track .mean { height: 1.5rem; margin: -0.75rem 0 0 -1px; border-left: 2.5px solid var(--ink); }
+.null-track .dot { width: 0.9rem; height: 0.9rem; margin: -0.45rem 0 0 -0.45rem;
+  border-radius: 50%; background: var(--a); box-shadow: 0 0 0 2px var(--sheet); }
+.null-axis { position: relative; height: 1.5rem; font-size: 0.8125rem; color: var(--muted); }
+.null-axis span { position: absolute; transform: translateX(-50%); }
+.guide td { text-align: left; white-space: normal; }
+.guide th { text-align: left; }
+@media (max-width: 46rem) {
+  .pairmap .two { gap: 1.5rem; }
+  .null-rows { grid-template-columns: 5.25rem 1fr; padding-left: 0.6rem; }
+  .guide td { min-width: 11rem; }
+}

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       real_snapshot:
-        description: 下載約 336 MB 的臺灣 PBF，重跑真實快照並比對先導數字
+        description: 下載約 336 MB 的臺灣 PBF，重跑真實快照並比對參考值
         type: boolean
         default: false
 

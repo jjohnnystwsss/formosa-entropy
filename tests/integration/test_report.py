@@ -7,7 +7,7 @@ import sys
 import pytest
 from PIL import Image
 
-from formosa_entropy import cli
+from formosa_entropy import REPOSITORY, cli
 from formosa_entropy.errors import NumericCheckError, ReportError, SourceError
 from formosa_entropy.manifest import read_json, write_json
 from formosa_entropy.pipeline import analyze
@@ -32,7 +32,7 @@ def test_report_passes_check(report_master):
     info = check(report_master)
     assert info["maps"] == 2 * 3 * 2
     suffixes = {p.suffix for p in (report_master / "public").rglob("*") if p.is_file()}
-    assert suffixes == {".html", ".css", ".js", ".json", ".csv", ".png"}
+    assert suffixes == {".html", ".css", ".js", ".json", ".csv", ".png", ".txt"}
     html = (report_master / "public" / "index.html").read_text(encoding="utf-8")
     assert "合成資料" in html
     assert "穩健" not in html
@@ -64,6 +64,15 @@ def test_real_report_requires_osm_attribution(report):
     check(report)
     html = (report / "public" / "index.html").read_text(encoding="utf-8")
     assert "© OpenStreetMap contributors" in html
+    for page in ("index.html", "methods.html", "en.html"):
+        text = (report / "public" / page).read_text(encoding="utf-8")
+        assert "opendatacommons.org/licenses/odbl" in text
+        assert REPOSITORY in text  # ODbL 4.6：指出產生衍生資料的方法
+    notice = report / "public" / "data" / "README.txt"
+    assert "ODbL" in notice.read_text(encoding="utf-8")
+    notice.write_text("no licence here", encoding="utf-8")
+    with pytest.raises(ReportError, match="沒有寫明來源"):
+        check(report)
     assert image_credit(next((report / "public" / "maps").glob("*.png"))) == ATTRIBUTION
 
 
@@ -83,6 +92,11 @@ def _remote_script(run):
         text.replace("</body>", '<script src="https://cdn.example/x.js"></script></body>'),
         encoding="utf-8",
     )
+
+
+def _missing_notice(run):
+    (run / "public" / "data" / "README.txt").write_text("")
+    (run / "public" / "data" / "README.txt").rename(run / "public" / "data" / "note.txt")
 
 
 def _broken_link(run):
@@ -111,6 +125,7 @@ def _tampered_page_data(run):
         (_leak_edges, "白名單"),
         (_remote_script, "外部資源"),
         (_broken_link, "不存在"),
+        (_missing_notice, "白名單"),
         (_unsigned_map, "缺少署名"),
         (_tampered_page_data, "不一致"),
     ],

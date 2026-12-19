@@ -1,47 +1,51 @@
 # Formosa Entropy
 
-看似凌亂的城市，會不會是好幾片各自方正的街區？
+[繁體中文](README.zh-TW.md)
 
-這個專案量測臺灣六個車站（臺北、新竹、臺中、嘉義、臺南、高雄）周邊街道的方向分布，把整體方向熵 *H* 拆成「格內平均熵」和「位置與方向的互資訊 *I*」，再用重排對照和一系列設定變化檢查比較還成不成立。成果是一份可以離線打開的互動圖集。
+**Could a city that looks disordered be several tidy grids side by side?**
 
-[English summary](#english-summary)
+Formosa Entropy measures which way streets run around six railway stations in Taiwan, then asks how much of the apparent disorder comes from neighbourhoods that each follow their own angle. It splits street-orientation entropy into a within-neighbourhood part and a between-neighbourhood part, compares the result with a shuffled baseline, and reports which conclusions change when the settings do.
 
-![新竹與臺南車站周邊 4 km 的街道，顏色代表方位，每 90 度重複一輪](docs/images/hsinchu-tainan.png)
+![Streets within 2 km of Hsinchu and Tainan stations, coloured by bearing. Each map shows several patches of a single colour.](docs/images/hsinchu-tainan.en.png)
 
-圖：新竹（左）與臺南（右），同色連成一片就是角度一致的街區。街道資料 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。
+*Hsinchu and Tainan, 4 km × 4 km around each station. Colours repeat every 90°, so a regular grid shows as one colour. Map data [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.*
 
-## 先看結果
+## What it finds
 
-資料是 2026-12-18 的 OpenStreetMap 快照，視窗 4 km × 4 km，格寬 1 km，單位 nat。
+Entropy *H* is how spread out the street bearings are. *H_local* is the average entropy inside 1 km cells. *I* = *H* − *H_local* is the mutual information between cell and bearing: how much knowing the cell tells you about a street's direction. Units are nats.
 
-| 站區 | 路段數 | *H* | *H_local* | *I* | 重排平均 | 超額差 |
+| Station | Segments | *H* | *H_local* | *I* | Shuffled mean | Excess |
 |---|---:|---:|---:|---:|---:|---:|
-| 臺北 | 2,892 | 3.049 | 2.535 | 0.514 | 0.128 | 0.386 |
-| 新竹 | 842 | 3.374 | 2.740 | 0.634 | 0.266 | 0.368 |
-| 臺中 | 2,190 | 3.191 | 2.561 | 0.630 | 0.095 | 0.535 |
-| 嘉義 | 2,785 | 3.148 | 2.711 | 0.437 | 0.086 | 0.351 |
-| 臺南 | 2,318 | 3.365 | 2.842 | 0.523 | 0.086 | 0.438 |
-| 高雄 | 3,189 | 2.933 | 2.393 | 0.540 | 0.067 | 0.473 |
+| Taipei | 2,892 | 3.049 | 2.535 | 0.514 | 0.128 | 0.386 |
+| Hsinchu | 842 | 3.374 | 2.740 | 0.634 | 0.266 | 0.368 |
+| Taichung | 2,190 | 3.191 | 2.561 | 0.630 | 0.095 | 0.535 |
+| Chiayi | 2,785 | 3.148 | 2.711 | 0.437 | 0.086 | 0.351 |
+| Tainan | 2,318 | 3.365 | 2.842 | 0.523 | 0.086 | 0.438 |
+| Kaohsiung | 3,189 | 2.933 | 2.393 | 0.540 | 0.067 | 0.473 |
 
-- 六站的 *I* 都高於各自 499 次重排的 97.5% 分位，位置和方向在這些視窗裡有關聯。這描述的是隨機配置，不是信賴區間。
-- 新竹和臺南的 *H* 只差 0.009。新竹的 *I* 較高，扣掉重排平均後換成臺南較高。把彎道拆成短線算方位，新竹的 *I* 從 0.634 降到 0.483，也會落到臺南之後：新竹有 6 格路段偏少，少數長彎路影響很大。
-- 視窗大小、分箱數、分箱起點、權重和彎道算法都會讓部分兩站比較翻轉，圖集逐項列出。
-- 臺北對取料範圍敏感。市民大道高架是一條六、七公里長的路段，取料框太小會把它截短；框放大後 *H* 變成 3.068，*I* 幾乎不變。
+*4 km window, 1 km cells, OpenStreetMap extract of 18 December 2026.*
 
-這些數字描述車站周邊的固定視窗，不是城市排名，也不代表宜居性、交通或治理好壞。今天的道路角度也不能用來推定修路年代。
+- **Location matters at all six stations.** *I* is above the 97.5th percentile of 499 shuffles everywhere.
+- **The same entropy can hide different structure, and the baseline matters.** Hsinchu and Tainan differ by 0.009 in *H*. Hsinchu has the higher *I*, but it also has the fewest segments, which inflates *I* by itself. After subtracting the shuffled mean, Tainan is higher.
+- **Some comparisons depend on the settings.** Across eleven one-at-a-time changes, the order of two stations flips in 14 of 165 comparisons of *H* and 19 of 165 comparisons of *I*. Splitting curved roads into short pieces lowers Hsinchu's *I* from 0.634 to 0.483, below Tainan's 0.503.
+- **Taipei is sensitive to the extract boundary.** The baseline extract cuts short a 7 km elevated road. With a wider one, *H* is 3.068 instead of 3.049, and *I* barely moves.
 
-## 跑起來
+These figures describe fixed windows around stations. They are not rankings of cities, and the angle of a street today does not tell you when it was built.
 
-需要 [uv](https://docs.astral.sh/uv/)。不想下載圖資，可以先跑合成示範：
+## Try it
+
+You need [uv](https://docs.astral.sh/uv/). The demo builds the whole atlas from a generated street network, with no downloads of map data:
 
 ```bash
+git clone https://github.com/jjohnnystwsss/formosa-entropy.git
+cd formosa-entropy
 uv sync --frozen
 uv run fe demo --out build/demo
 ```
 
-打開 `build/demo/public/index.html` 就能操作，不需要伺服器或網路。
+Open `build/demo/public/en.html` for the English summary, or `build/demo/public/index.html` for the interactive atlas. Both work straight from disk, without a server or network access. The atlas interface is in Traditional Chinese; the English page explains the controls.
 
-真實資料約 336 MB：
+To reproduce the table above, using a 336 MB extract of Taiwan:
 
 ```bash
 uv run fe fetch --snapshot tw01
@@ -51,38 +55,44 @@ uv run fe report --run build/tw01 --out build/tw01/public --offline
 uv run fe check --run build/tw01
 ```
 
-- `fetch` 發現本機檔案的雜湊已相符時不會下載。也可以自己下載後放到 `data/raw/tw01/taiwan-latest.osm.pbf`，或用 `fe build --pbf 路徑` 指定。
-- Geofabrik 的日期檔會輪替。拿不到同一版時，請在 `configs/snapshots-v1.yaml` 另立新名稱重算，不要覆寫 `tw01`。
-- `fe analyze --stations 1210,4220` 只跑部分站，輸出會標成 partial。
-- 結束碼：0 成功，2 參數無效，3 來源不完整，4 數值驗算失敗，5 報告或署名未通過。
+This takes about two minutes and 2 GB of memory on an 8-core Apple Silicon Mac. Geofabrik rotates its dated files. If this one is gone, register the newer file under a new name in `configs/snapshots-v1.yaml`; the results will differ. `fe build --pbf PATH` uses a file you already have.
 
-建置在 8 核 M 系列 Mac 上約兩分鐘，尖峰記憶體約 2 GB。
+Exit codes: 0 success, 2 invalid arguments, 3 incomplete source, 4 failed numerical check, 5 failed report or attribution check.
 
-## 方法
+## How it works
 
-1. 從 PBF 串流取出 trunk 到 living_street 七類道路，排除 `area=yes` 與禁止進入的道路。
-2. 用 OSMnx 建圖、簡化一次、轉成無向圖，算端點連線的真北方位。
-3. 每條路段依沿線中點歸到一格，整段長度一半記在自己的方位，一半記在反方向。分 36 箱，正北在第一箱中央。
-4. *H* = *H_local* + *I*。每格對 *I* 的貢獻相加等於 *I*。
-5. 把格號在路段之間隨機對調 499 次，得到沒有位置關聯時的 *I*。
-6. 一次改一個因素：視窗 2／4／6 km、格線平移半格、等權重、24／72 箱、方位加 5°、最短路段 0／30 m、彎道拆短線、取料範圍放大。
+1. Stream seven road classes, `trunk` to `living_street`, out of the extract with pyosmium. Private and restricted roads are dropped.
+2. Build and simplify the graph once with OSMnx and make it undirected. A segment's bearing is the line between its two ends.
+3. Assign each segment to the cell that holds its midpoint. Weight it by length: half to its bearing, half to the opposite one. There are 36 bins, with north in the middle of the first.
+4. Compute *H*, *H_local* and *I*. Each cell's contribution to *I* adds up to the total.
+5. Shuffle the cell labels among segments 499 times, keeping bearings and lengths fixed, to get the *I* expected when location carries no information.
+6. Change one setting at a time: window of 2, 4 or 6 km, grid shifted by half a cell, equal weights, 24 or 72 bins, bearings offset by 5°, minimum length of 0 or 30 m, curved roads split, wider extract.
 
-基準結果在同一批路段上和 `osmnx.bearing.orientation_entropy` 核對，最大差小於 1e-14 nat。
+### How the numbers are checked
 
-## 限制
+- *H* matches `osmnx.bearing.orientation_entropy` on the same segments to within 1e-14 nats for all 18 station and window pairs. *H_local* is recomputed cell by cell with the same function.
+- Conservation, symmetry and bounds are verified on every run, and `fe check` recomputes them from the exported CSV files.
+- The baseline table and shuffled means reproduce a separate calculation made before this package was written, to the six decimals it recorded.
+- Browser tests open the atlas offline and check that fast switching does not leave old values on screen.
 
-- 單一時間點的 OSM，各地標示完整度不同。
-- 分隔車道畫成兩條線時各算一次。
-- 格子和視窗的大小、位置會影響結果（MAUP）。視窗變大時格數也變多，*I* 變大不等於空間差異變大。
-- 不含歷史圖資。圖集裡臺北、臺南兩篇筆記把圖上觀察、文獻所述和仍需查證分開寫。
+More detail, including resource use and what has not been tested, is in the [implementation report](docs/IMPLEMENTATION_REPORT.md) (in Chinese).
 
-## 相關工作
+## Limits
 
-- 方向熵的做法來自 [Boeing (2019)](https://doi.org/10.1007/s41109-019-0189-1)，工具是 [OSMnx](https://github.com/gboeing/osmnx)。該文比較 100 座城市，用的是不加權的簡化路網和按長度加權的未簡化路網；本專案是按長度加權的簡化路段，數字不能直接比較。
-- 把同一方法用在其他地方的專案，例如 [morfologi-kota](https://github.com/andifathulms/morfologi-kota)（印尼）、[street-orientations](https://github.com/Ihsara/street-orientations)（芬蘭與越南）。
-- 本專案的重點是格內與格間的分解、重排對照和設定敏感度，不宣稱首創。
+- One moment in time, from volunteers whose coverage varies by place.
+- A divided road drawn as two lines counts twice.
+- A long curved road gets one bearing and gives all its length to one cell. The curved-road variant exists to expose this.
+- Results depend on the size and position of the cells, the [modifiable areal unit problem](https://gistbok-ltb.ucgis.org/current/concept/FC-07-026). Larger windows also have more cells, so a larger *I* there does not mean greater spatial difference.
+- The shuffled range describes random placement. It is not a confidence interval for a city.
+- There is no historical map data here.
 
-## 開發
+## Related work
+
+- [Boeing (2019)](https://doi.org/10.1007/s41109-019-0189-1) compared 100 cities with street-orientation entropy, and [OSMnx](https://github.com/gboeing/osmnx) implements the measure. That study uses unweighted simplified networks and length-weighted unsimplified ones. This project weights simplified segments by length, so its figures are not directly comparable.
+- Others have applied the method elsewhere, for example [morfologi-kota](https://github.com/andifathulms/morfologi-kota) in Indonesia and [street-orientations](https://github.com/Ihsara/street-orientations) in Finland and Vietnam.
+- This project concentrates on the split within and between cells, the shuffled baseline and the sensitivity checks. It does not claim to be the first to do any of these.
+
+## Development
 
 ```bash
 uv run playwright install chromium
@@ -90,12 +100,8 @@ uv run pytest -q
 uv run ruff check .
 ```
 
-CI 只用自造資料。`tests/snapshot` 在本機有 `build/tw01` 時才會執行，拿結果和先導試算比對。報告在 [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)。
+CI uses generated data only. Tests in `tests/snapshot` run when `build/tw01` exists. Code comments and docstrings are in Chinese.
 
-## 授權
+## Licence and citation
 
-程式採 MIT。資料另有條款：街道資料 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL 1.0），車站座標依政府資料開放授權條款第 1 版。散布圖集前請先看 [DATA_SOURCES.md](DATA_SOURCES.md)。
-
-## English summary
-
-Street-orientation entropy puts every street in an area into one compass histogram, so a patchwork of tidy grids and a genuine mixture can look the same. Formosa Entropy splits overall entropy *H* into the average entropy within 1 km cells and the mutual information *I* between cell and direction, for identical windows around six railway stations in western Taiwan. A shuffled baseline and eleven one-factor variants show which comparisons survive a change of settings and which do not. `uv run fe demo --out build/demo` builds the whole atlas from a generated network with no downloads. Results describe fixed windows around stations; they are not city rankings and do not date any road.
+The code is under the [MIT licence](LICENSE). The data is not: street data is [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL 1.0, and station coordinates come from Taiwan Railway Corporation under the Open Government Data License. See [DATA_SOURCES.md](DATA_SOURCES.md) before you redistribute any output. To cite the project, use [CITATION.cff](CITATION.cff).

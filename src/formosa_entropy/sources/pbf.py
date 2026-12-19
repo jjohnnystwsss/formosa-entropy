@@ -1,4 +1,4 @@
-"""OSM PBF 的取得、雜湊核對與截斷檢查（規格 2.2）。"""
+"""OSM PBF 的取得、雜湊核對與截斷檢查。"""
 
 from __future__ import annotations
 

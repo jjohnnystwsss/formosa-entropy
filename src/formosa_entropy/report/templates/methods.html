@@ -63,7 +63,7 @@
 </table>
 </div>
 {% if real and "1000" in margin and margin["1000"].boundary_sensitive %}
-<p>臺北超過門檻，原因是市民大道高架道路：它在路網裡是一條六、七公里長的路段，較小的取料範圍把它截短，中點因此移動，其中一個方向在較大範圍下移出主窗。臺北的 <i class="sym">H</i> 會從 {{ rows["1000", main, "primary"].h_nats | f3 }} 變成 {{ rows["1000", main, "extract_margin_070"].h_nats | f3 }}，<i class="sym">I</i> 幾乎不變。首頁維持預先登記的基準值並加註。</p>
+<p>臺北超過門檻，原因是市民大道高架道路：它在路網裡是一條六、七公里長的路段，較小的取料範圍把它截短，中點因此移動，其中一個方向在較大範圍下移出主窗。臺北的 <i class="sym">H</i> 會從 {{ rows["1000", main, "primary"].h_nats | f3 }} 變成 {{ rows["1000", main, "extract_margin_070"].h_nats | f3 }}，<i class="sym">I</i> 幾乎不變。圖集維持事先定好的 ±{{ study.extract_margin_deg }}° 基準，並在臺北旁邊加註。</p>
 {% endif %}
 {% endif %}
 

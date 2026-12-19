@@ -1,4 +1,4 @@
-# 基準研究設定（規格 2.3）。改動任何一項都會產生新的 run_id。
+# 基準研究設定。改動任何一項都會產生新的 run_id。
 schema_version: 1
 stations: ["1000", "1210", "3300", "4080", "4220", "4400"]
 geographic_crs: EPSG:4326
@@ -13,7 +13,7 @@ weight: length
 seed: 20261219
 permutations: 499
 
-# 以下是規格第 3、4、7 節寫在內文的設計門檻，集中在此以便稽核。
+# 以下是品質檢查與敏感度變體用的門檻，屬於設計選擇，沒有統計顯著的意思。
 check_margin_deg: 0.07
 sparse_n_eff: 20
 low_support_edges: 100

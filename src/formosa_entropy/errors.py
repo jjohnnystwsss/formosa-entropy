@@ -1,4 +1,4 @@
-"""對應 CLI 結束碼的例外（規格第 9 節）。"""
+"""對應 CLI 結束碼的例外。"""
 
 
 class FormosaError(RuntimeError):

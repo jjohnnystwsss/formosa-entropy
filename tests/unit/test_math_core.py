@@ -1,4 +1,4 @@
-"""F01、F02、F05、F07、F08：數學核心與 OSMnx 公開函式交叉核對。"""
+"""數學核心與 OSMnx 公開函式交叉核對。"""
 
 import math
 
@@ -47,14 +47,14 @@ def solve(bearings, weights, cells=None, n_cells=1, n_bins=36):
     return d
 
 
-# --- F01 ------------------------------------------------------------------------------
+# --- 單軸、直角格網與三個合成情境 ----------------------------------------
 
 
 @pytest.mark.parametrize(
     ("bearings", "expected"),
     [([0.0], LN(2)), ([0.0, 90.0], LN(4)), ([0.0, 90.0, 30.0, 120.0], LN(8))],
 )
-def test_f01_axes(bearings, expected):
+def test_axes(bearings, expected):
     w = [100.0] * len(bearings)
     d = solve(bearings, w)
     assert d.h == pytest.approx(expected, abs=TOL)
@@ -65,7 +65,7 @@ def test_f01_axes(bearings, expected):
     ("index", "h", "h_local", "mi"),
     [(0, LN(4), LN(4), 0.0), (1, LN(8), LN(4), LN(2)), (2, LN(8), LN(8), 0.0)],
 )
-def test_f01_opening_scenarios(index, h, h_local, mi):
+def test_opening_scenarios(index, h, h_local, mi):
     scenario = opening_scenarios()[index]
     d, _ = scenario.decomposition()
     assert (d.h, d.h_local, d.mi) == pytest.approx((h, h_local, mi), abs=TOL)
@@ -82,7 +82,7 @@ def test_f01_opening_scenarios(index, h, h_local, mi):
             assert ox_ < x < ox_ + 1 and oy_ < y < oy_ + 1
 
 
-def test_f01_second_and_third_share_one_global_distribution():
+def test_second_and_third_share_one_global_distribution():
     _, split, mixed = opening_scenarios()
     a, _ = split.decomposition()
     b, _ = mixed.decomposition()
@@ -90,10 +90,10 @@ def test_f01_second_and_third_share_one_global_distribution():
     assert a.mi - b.mi == pytest.approx(LN(2), abs=TOL)
 
 
-# --- F02 ------------------------------------------------------------------------------
+# --- 分箱界線與正反向 ----------------------------------------
 
 
-def test_f02_bin_boundaries():
+def test_bin_boundaries():
     assert bin_edges([359.9, 0.1, 355.0, 5.0, 185.0]).tolist() == [0, 0, 0, 1, 19]
     assert opposite_bin(bin_edges([5.0])).tolist() == bin_edges([185.0]).tolist()
     assert bin_centers()[1] == 10.0
@@ -101,7 +101,7 @@ def test_f02_bin_boundaries():
     assert bin_edges([-1e-20, 360.0, np.nextafter(355.0, 0)]).tolist() == [0, 0, 35]
 
 
-def test_f02_half_turn_leaves_distribution_unchanged():
+def test_half_turn_leaves_distribution_unchanged():
     rng = np.random.default_rng(1)
     theta = rng.uniform(0, 360, 400)
     w = rng.uniform(10, 300, 400)
@@ -129,11 +129,11 @@ def test_nan_bearing_is_rejected_by_core():
         bin_edges([np.nan])
 
 
-# --- F05 ------------------------------------------------------------------------------
+# --- 不等長的兩條正交路 ----------------------------------------
 
 
 @pytest.mark.parametrize("scale", [1.0, 1000.0])
-def test_f05_unequal_lengths(scale):
+def test_unequal_lengths(scale):
     d = solve([0.0, 90.0], [1.0 * scale, 3.0 * scale])
     assert d.p_bin[[0, 9, 18, 27]] == pytest.approx([0.125, 0.375, 0.125, 0.375], abs=TOL)
     expected = -2 * (0.125 * LN(0.125) + 0.375 * LN(0.375))
@@ -166,7 +166,7 @@ def test_local_entropy_matches_osmnx_cell_by_cell():
     assert osmnx_entropy(theta, w) - local == pytest.approx(d.mi, abs=TOL)
 
 
-# --- F07 ------------------------------------------------------------------------------
+# --- 只移動或重新命名格子 ----------------------------------------
 
 
 def _random_window(n=600, seed=3):
@@ -179,7 +179,7 @@ def _random_window(n=600, seed=3):
     )
 
 
-def test_f07_moving_grid_keeps_h_and_changes_local():
+def test_moving_grid_keeps_h_and_changes_local():
     dx, dy, theta, w = _random_window()
     base, shifted = Grid(4000, 1000), Grid(4000, 1000, shifted=True)
     assert (base.n_cells, shifted.n_cells) == (16, 25)
@@ -189,7 +189,7 @@ def test_f07_moving_grid_keeps_h_and_changes_local():
     assert abs(a.h_local - b.h_local) > 1e-6
 
 
-def test_f07_relabelling_cells_keeps_mi():
+def test_relabelling_cells_keeps_mi():
     dx, dy, theta, w = _random_window()
     cell = assign_cells(dx, dy, Grid(4000, 1000))[0]
     relabel = np.random.default_rng(9).permutation(16)
@@ -199,10 +199,10 @@ def test_f07_relabelling_cells_keeps_mi():
     np.testing.assert_allclose(a.contribution, b.contribution[relabel], atol=1e-12)
 
 
-# --- F08 ------------------------------------------------------------------------------
+# --- 重排對照 ----------------------------------------
 
 
-def test_f08_permutation_is_reproducible_and_conserves():
+def test_permutation_is_reproducible_and_conserves():
     dx, dy, theta, w = _random_window()
     n = len(w)
     rng = np.random.default_rng(5)
@@ -231,7 +231,7 @@ def test_f08_permutation_is_reproducible_and_conserves():
     assert lengths_changed
 
 
-def test_f08_negative_excess_is_allowed():
+def test_negative_excess_is_allowed():
     # 每格方向組成完全相同，實際 I = 0，重排平均為正，差值必為負
     cell = np.repeat(np.arange(4), 8)
     theta = np.tile([0.0, 90.0], 16)

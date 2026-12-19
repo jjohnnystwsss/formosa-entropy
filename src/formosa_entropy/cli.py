@@ -164,6 +164,17 @@ def check_command(run: Annotated[Path, typer.Option()]) -> None:
     _say("檢查通過", check(run))
 
 
+@app.command("pages")
+def pages_command(
+    run: Annotated[Path, typer.Option()],
+    out: Annotated[Path, typer.Option()] = Path("build/pages"),
+) -> None:
+    """把通過檢查的圖集包成 GitHub Pages 分支。只在本機產生，不會推送。"""
+    from .report.pages import package
+
+    _say("Pages 內容已準備好，還沒有推送", package(run, out))
+
+
 @app.command()
 def demo(out: Annotated[Path, typer.Option()] = Path("build/demo")) -> None:
     """用自造路網跑完整個流程，不取得任何外部資料。"""

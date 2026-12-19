@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+title: "Formosa Entropy: an information decomposition of street orientation around six Taiwanese railway stations"
+type: software
+authors:
+  - alias: jjohnnystwsss
+    website: https://github.com/jjohnnystwsss
+version: 0.1.0
+date-released: "2026-12-19"
+license: MIT
+repository-code: https://github.com/jjohnnystwsss/formosa-entropy
+keywords:
+  - street networks
+  - entropy
+  - mutual information
+  - OpenStreetMap
+  - Taiwan
+references:
+  - type: article
+    title: "Urban spatial order: street network orientation, configuration, and entropy"
+    authors:
+      - family-names: Boeing
+        given-names: Geoff
+    journal: Applied Network Science
+    volume: 4
+    year: 2019
+    doi: 10.1007/s41109-019-0189-1

@@ -241,7 +241,7 @@ def load_manifest(run: Path) -> dict:
 def _margin_check(
     code: str, edges: pd.DataFrame, wide: pd.DataFrame, summary: pd.DataFrame, study: StudyConfig
 ) -> dict:
-    """±0.05° 與 ±0.07° 的主窗差異，並抽查跨出主窗邊界的長邊（規格 3.1 第 4 點）。"""
+    """±0.05° 與 ±0.07° 的主窗差異，並抽查跨出主窗邊界的長邊。"""
 
     def window(table: pd.DataFrame) -> pd.DataFrame:
         here = inside(table["dx_m"], table["dy_m"], study.primary_side_m)

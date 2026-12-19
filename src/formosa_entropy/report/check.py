@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import REPOSITORY
 from ..errors import NumericCheckError, ReportError
 from ..manifest import read_json
 from ..pipeline import TABLES, load_manifest, read_table
@@ -16,7 +17,9 @@ from ..sources.pbf import sha256_file
 from .figures import ATTRIBUTION, SYNTHETIC, image_credit
 
 ALLOWED_SUFFIXES = {".html", ".css", ".js", ".json", ".csv", ".png"}
+DATA_README = "data/README.txt"
 LICENSE_LINK = "https://www.openstreetmap.org/copyright"
+ODBL_LINK = "https://opendatacommons.org/licenses/odbl/1-0/"
 STRONG_CLAIMS = ("穩健", "robust", "顯著較")
 
 
@@ -83,7 +86,8 @@ def check_public(run: Path, public: Path, manifest: dict) -> dict:
     real = manifest["data_kind"] == "real"
     analysis = manifest["analysis"]
     files = [p for p in public.rglob("*") if p.is_file()]
-    foreign = [str(p.relative_to(public)) for p in files if p.suffix not in ALLOWED_SUFFIXES]
+    names = [p.relative_to(public).as_posix() for p in files]
+    foreign = [n for n in names if Path(n).suffix not in ALLOWED_SUFFIXES and n != DATA_README]
     if foreign:
         raise ReportError(f"public/ 有不在白名單的檔案：{foreign}")
     for name in TABLES:
@@ -113,12 +117,20 @@ def check_public(run: Path, public: Path, manifest: dict) -> dict:
                 raise ReportError(f"{page.name} 的連結 {ref} 不存在")
         if real and (LICENSE_LINK not in doc.links or "© OpenStreetMap contributors" not in body):
             raise ReportError(f"{page.name} 缺少 OpenStreetMap 署名或授權連結")
+        # ODbL 4.3 要說明資料採 ODbL；4.6 要提供衍生資料庫，或產生它的方法
+        if real and not {ODBL_LINK, REPOSITORY} <= set(doc.links):
+            raise ReportError(f"{page.name} 缺少 ODbL 連結，或沒有指出產生衍生資料的方法")
         if not real and "合成資料" not in body:
             raise ReportError(f"{page.name} 沒有標示合成資料")
         if not analysis["sensitivity_complete"]:
             found = [w for w in STRONG_CLAIMS if w in body.lower()]
             if found:
                 raise ReportError(f"敏感度檢查未完成，{page.name} 不可使用：{found}")
+    if DATA_README not in names:
+        raise ReportError(f"下載表旁邊缺少授權說明 {DATA_README}")
+    notice = (public / DATA_README).read_text(encoding="utf-8")
+    if real and not all(x in notice for x in (LICENSE_LINK, ODBL_LINK, REPOSITORY)):
+        raise ReportError(f"{DATA_README} 沒有寫明來源、ODbL 或產生方法")
     wanted = ATTRIBUTION if real else SYNTHETIC
     maps = sorted((public / "maps").glob("*.png"))
     if unsigned := [p.name for p in maps if image_credit(p) != wanted]:

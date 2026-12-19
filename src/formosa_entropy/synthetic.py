@@ -70,7 +70,7 @@ def _lattice(cell: int, cx: float, cy: float, nodes: int, rotation: float) -> li
 
 
 def opening_scenarios() -> tuple[Scenario, Scenario, Scenario]:
-    """規格 1.1 的三個情境。每格 24 段等長路段，四格面積相同。"""
+    """開場用的三個合成情境。每格 24 段等長路段，四格面積相同。"""
     aligned: list[Segment] = []
     split: list[Segment] = []
     mixed: list[Segment] = []

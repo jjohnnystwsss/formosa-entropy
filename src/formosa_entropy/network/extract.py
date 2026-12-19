@@ -1,4 +1,4 @@
-"""從 PBF（或 OSM XML）串流抽出候選道路，寫成含完整節點的 OSM XML（規格 3.1）。"""
+"""從 PBF（或 OSM XML）串流抽出候選道路，寫成含完整節點的 OSM XML。"""
 
 from __future__ import annotations
 

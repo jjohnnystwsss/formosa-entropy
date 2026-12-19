@@ -1,4 +1,4 @@
-"""把整體方向熵拆成格內平均熵與「方格、方向」互資訊（規格 5.2）。單位為 nat。"""
+"""把整體方向熵拆成格內平均熵與「方格、方向」互資訊。單位為 nat。"""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def decompose(matrix: npt.ArrayLike) -> Decomposition | None:
 
 
 def verify(d: Decomposition, matrix: npt.ArrayLike, weight_sum: float, tol: float = 1e-9) -> dict:
-    """規格要求每次執行都做的驗算。回傳各項誤差，超出容差就拋錯。"""
+    """每次執行都做的驗算：守恆、對稱、上下界。回傳各項誤差，超出容差就拋錯。"""
     m = np.asarray(matrix, dtype=np.float64)
     n_bins = m.shape[1]
     occupied = d.p_cell[d.p_cell > 0]

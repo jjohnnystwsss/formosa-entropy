@@ -1,4 +1,4 @@
-# 臺北邊界敏感的檢視用設定（規格 3.1 第 4 點）：只放大取料範圍，其餘與 study-v1 相同。
+# 檢視臺北為何對取料範圍敏感：只放大取料範圍，其餘與 study-v1 相同。
 schema_version: 1
 stations: ["1000"]
 geographic_crs: EPSG:4326
@@ -13,7 +13,7 @@ weight: length
 seed: 20261219
 permutations: 499
 
-# 以下是規格第 3、4、7 節寫在內文的設計門檻，集中在此以便稽核。
+# 以下是品質檢查與敏感度變體用的門檻，屬於設計選擇，沒有統計顯著的意思。
 check_margin_deg: 0.15
 sparse_n_eff: 20
 low_support_edges: 100

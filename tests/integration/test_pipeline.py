@@ -1,4 +1,4 @@
-"""合成資料走完整條管線：資料契約、原子替換、partial 與 F09 截斷。"""
+"""合成資料走完整條管線：資料契約、原子替換、部分結果與截斷的來源檔。"""
 
 import math
 import shutil
@@ -143,7 +143,7 @@ def test_pbf_and_xml_sources_agree(demo_pbf, demo_run_master, tmp_path):
     assert ids[0] != ids[1]  # 來源位元組不同就是不同的 run
 
 
-def test_f09_truncated_pbf_keeps_last_valid_run(demo_pbf, demo_run, tmp_path):
+def test_truncated_pbf_keeps_last_valid_run(demo_pbf, demo_run, tmp_path):
     broken = tmp_path / "broken.osm.pbf"
     broken.write_bytes(demo_pbf.read_bytes()[:-200])
     before = snapshot_of(demo_run)
