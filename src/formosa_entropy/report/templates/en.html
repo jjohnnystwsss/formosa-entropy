@@ -27,7 +27,7 @@
 {% set nameB = names[pair[1]].name_en %}
 <article class="prose wide">
 <h1>Could a city that looks disordered be several tidy grids side by side?</h1>
-<p>A common way to measure street order is to put every street into one compass histogram and compute its entropy. Around the stations of {{ nameA }} and {{ nameB }} that number is {{ A.h_nats | f3 }} and {{ B.h_nats | f3 }} nats. The maps show what it hides: neighbourhoods that each follow their own angle.</p>
+<p>A common way to measure street order is to put every street into one compass histogram and compute its entropy. Around the stations of {{ nameA }} and {{ nameB }} that number is {{ A.h_nats | f3 }} and {{ B.h_nats | f3 }} nats. {% if real %}The maps show what it hides: neighbourhoods that each follow their own angle.{% else %}The first town is built from four grids at different angles, the second from a single angle.{% endif %}</p>
 
 <figure class="pairmap">
   <div class="two">
@@ -68,7 +68,7 @@
   </div>
   <figcaption>Dot: observed {{ mi }}, in nats. Grey bar: middle 95% of shuffled values, with a line at their mean. The bar describes random placement; it is not a confidence interval.</figcaption>
 </figure>
-<p>{% if en.all_above %}At every station the observed value lies above the shuffled range. {% endif %}{% if en.order_changes %}The baseline changes some comparisons, though. Between {{ nameA }} and {{ nameB }}, {{ nameA if A.mi_nats > B.mi_nats else nameB }} has the higher {{ mi }}, but {{ nameA if A.excess_nats > B.excess_nats else nameB }} is higher once the shuffled mean is subtracted. {% endif %}{% if en.fewest == en.top_null %}{{ en.fewest }} has the fewest segments, so shuffling alone already produces a large value there. {% endif %}</p>
+<p>{% if en.all_above %}At every station the observed value lies above the shuffled range. {% endif %}{% if en.order_changes %}The baseline changes some comparisons, though. Between {{ nameA }} and {{ nameB }}, {{ nameA if A.mi_nats > B.mi_nats else nameB }} has the higher {{ mi }}, but {{ nameA if A.excess_nats > B.excess_nats else nameB }} is higher once the shuffled mean is subtracted. {% if en.fewest == en.top_null %}{{ en.fewest }} has the fewest segments, so shuffling alone already produces a large value there.{% endif %}{% endif %}</p>
 
 <div class="scroll" tabindex="0" role="region" aria-label="Results table">
 <table>
@@ -84,7 +84,7 @@
 
 {% if m.analysis.sensitivity_complete and flips %}
 <h2>Does it survive a change of settings?</h2>
-<p>Often, but not always. Each check changes one thing: window size, grid position, weighting, number of bins, bin origin, minimum segment length, treatment of curved roads, or the area read from the source file. Comparing every pair of stations, the order flips in {{ flips.h.n }} of {{ flips.h.of }} comparisons of {{ h }} and {{ flips.mi.n }} of {{ flips.mi.of }} comparisons of {{ mi }}.</p>
+<p>{% if flips.h.n + flips.mi.n %}Often, but not always.{% else %}In this run, yes.{% endif %} Each check changes one thing: window size, grid position, weighting, number of bins, bin origin, minimum segment length, treatment of curved roads, or the area read from the source file. Comparing every pair of stations, the order flips in {{ flips.h.n }} of {{ flips.h.of }} comparisons of {{ h }} and {{ flips.mi.n }} of {{ flips.mi.of }} comparisons of {{ mi }}.</p>
 {% if real and "1210" in names and "4220" in names %}
 <p>The clearest case is Hsinchu. A segment normally gets one bearing, from its first to its last point. If curved roads are split into short straight pieces instead, {{ mi }} for Hsinchu falls from {{ rows["1210", main, "primary"].mi_nats | f3 }} to {{ rows["1210", main, "curve_segments"].mi_nats | f3 }}, below Tainan at {{ rows["4220", main, "curve_segments"].mi_nats | f3 }}. {{ rows["1210", main, "primary"].sparse_cells }} of its {{ (main // study.grid_m) ** 2 }} cells hold few roads, so a handful of long, winding ones carry a lot of weight.</p>
 {% endif %}
