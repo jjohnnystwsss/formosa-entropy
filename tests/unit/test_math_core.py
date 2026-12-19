@@ -152,6 +152,20 @@ def test_matches_osmnx_on_random_edges(n_bins):
     assert osmnx_entropy(theta, w, n_bins) == pytest.approx(d.h, abs=TOL)
 
 
+def test_local_entropy_matches_osmnx_cell_by_cell():
+    """H_local 與 I 的獨立核對：逐格呼叫 OSMnx，再依路長加權。"""
+    rng = np.random.default_rng(11)
+    theta, w = rng.uniform(0, 360, 800), rng.lognormal(4, 1, 800)
+    cell = rng.integers(0, 16, 800)
+    d = solve(theta, w, cell, 16)
+    local = sum(
+        w[cell == c].sum() / w.sum() * osmnx_entropy(theta[cell == c], w[cell == c])
+        for c in range(16)
+    )
+    assert local == pytest.approx(d.h_local, abs=TOL)
+    assert osmnx_entropy(theta, w) - local == pytest.approx(d.mi, abs=TOL)
+
+
 # --- F07 ------------------------------------------------------------------------------
 
 

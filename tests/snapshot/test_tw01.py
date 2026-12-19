@@ -6,6 +6,9 @@
 import os
 from pathlib import Path
 
+import geopandas as gpd
+import networkx as nx
+import osmnx as ox
 import pandas as pd
 import pytest
 
@@ -69,3 +72,23 @@ def test_all_planned_outputs_exist(manifest):
     assert perms.groupby(["station_code", "variant_id"]).size().tolist() == [499] * 12
     main = cells[cells["variant_id"].eq("primary") & cells["side_m"].eq(4000)]
     assert main.groupby("station_code").size().tolist() == [16] * 6
+
+
+def test_local_entropy_against_osmnx(manifest):
+    """真實主窗的 H_local 用 OSMnx 逐格重算，不經過本專案的分解程式。"""
+    edges = gpd.read_parquet(RUN / "edges.parquet")
+    s = read_table(RUN, "summary.csv").set_index(["station_code", "side_m", "variant_id"])
+    for code, mine in edges[edges["inclusion_state"].eq("valid")].groupby("station_code"):
+        here = mine[
+            mine["dx_m"].between(-2000, 2000, inclusive="left")
+            & mine["dy_m"].between(-2000, 2000, inclusive="left")
+        ]
+        cells = [(here["dx_m"] // 1000).rename("c"), (here["dy_m"] // 1000).rename("r")]
+        local = 0.0
+        for _, part in here.groupby(cells):
+            g = nx.MultiGraph(crs="EPSG:4326")
+            for e in part.itertuples():
+                g.add_edge(e.u, e.v, bearing=e.bearing_deg, length=e.length_m)
+            h = ox.bearing.orientation_entropy(g, num_bins=36, min_length=10, weight="length")
+            local += part["length_m"].sum() / here["length_m"].sum() * h
+        assert local == pytest.approx(s.loc[(code, 4000, "primary"), "local_h_nats"], abs=1e-9)

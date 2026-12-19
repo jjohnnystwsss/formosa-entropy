@@ -6,6 +6,10 @@
 
 [English summary](#english-summary)
 
+![新竹與臺南車站周邊 4 km 的街道，顏色代表方位，每 90 度重複一輪](docs/images/hsinchu-tainan.png)
+
+圖：新竹（左）與臺南（右），同色連成一片就是角度一致的街區。街道資料 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。
+
 ## 先看結果
 
 資料是 2026-12-18 的 OpenStreetMap 快照，視窗 4 km × 4 km，格寬 1 km，單位 nat。
